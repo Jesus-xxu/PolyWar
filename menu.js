@@ -1,5 +1,7 @@
 import {
   inicial,
+  catalogo,
+  familias,
   roles,
   estadisticas,
   armas,
@@ -45,11 +47,70 @@ export function menu() {
     $("#roles").append(boton);
     return boton;
   });
+
+  const inventario = $("#lista");
+  const fichas = [];
+  // Cada clase empieza por su familia recomendada, sin bloquear el resto.
+  const preferidas = [0, 1, 2, 4];
+  let categoria = -1;
+  function elegir(id) {
+    const cambio = catalogo[id].familia === 4 ? 4 : 1;
+    equipos[vista.clase] = { ...vista.equipo, tipo: id, mira: cambio };
+    vista.giro = 0;
+    actualizar();
+    beep(470);
+  }
+  function listar(clase) {
+    categoria = clase;
+    inventario.replaceChildren();
+    const orden = [
+      preferidas[clase],
+      ...[0, 1, 2, 3, 4].filter((i) => i !== preferidas[clase]),
+    ];
+    for (const familia of orden) {
+      const rotulo = document.createElement("h3");
+      rotulo.textContent = familias[familia];
+      inventario.append(rotulo);
+      catalogo.forEach((f, id) => {
+        if (f.familia !== familia) return;
+        const b = document.createElement("button");
+        b.dataset.tipo = id;
+        const cañon = Math.round(72 - 80 * f.largo);
+        const mag =
+          f.familia === 3
+            ? "M53 24H67V37H53Z"
+            : "M55 23H63L" +
+              (63 - 17 * f.curva) +
+              " 40H" +
+              (54 - 17 * f.curva) +
+              "Z";
+        const visor =
+          f.familia === 4
+            ? "M41 6H77V11H41ZM52 11H61V16H52Z"
+            : "M53 10H64V15H53Z";
+        b.innerHTML =
+          f.nombre +
+          '<svg viewBox="0 0 120 44" aria-hidden="true"><path d="M' +
+          cañon +
+          " 18H51V15H83V17H89L108 14V28L88 23H75L79 35H71L67 24H" +
+          (cañon + 9) +
+          "V21H" +
+          cañon +
+          "Z" +
+          mag +
+          visor +
+          '"/></svg>';
+        b.onclick = () => elegir(id);
+        inventario.append(b);
+        fichas[id] = b;
+      });
+    }
+  }
   const campos = [
-    ["tipo", "Arma principal", armas.slice(0, 4)],
     ["mira", "Mira", miras],
     ["boca", "Boca de cañón", bocas],
     ["agarre", "Empuñadura", agarres],
+    ["culata", "Culata", ["Corta", "Media", "Extendida"]],
   ];
   for (const [clave, nombre, lista] of campos) {
     const label = document.createElement("label");
@@ -67,6 +128,15 @@ export function menu() {
   }
   function actualizar() {
     const { armeria, clase, equipo } = vista;
+    document.body.classList.toggle("armory", armeria);
+    $("#lista").hidden = !armeria;
+    if (armeria) {
+      if (categoria !== clase) listar(clase);
+      fichas.forEach((b, i) =>
+        b.setAttribute("aria-pressed", i === equipo.tipo),
+      );
+      fichas[equipo.tipo].scrollIntoView({ block: "nearest" });
+    }
     botones.forEach((b, i) => {
       b.setAttribute("aria-pressed", i === clase);
       b.querySelector("em").textContent = armas[equipos[i].tipo];
@@ -85,10 +155,16 @@ export function menu() {
     $("#summary").textContent =
       roles[clase].toUpperCase() + "　 /　 " + armas[equipo.tipo];
     $("#weaponName").textContent = armas[equipo.tipo];
-    for (const [id] of campos) $("#" + id).value = equipo[id];
+    for (const [id] of campos) $("#" + id).value = equipo[id] ?? 1;
     const { zoom, retroceso, estabilidad, ruido } = estadisticas(equipo);
+    const f = catalogo[equipo.tipo];
+    $("#weaponName").dataset.family =
+      familias[f.familia] + "   /   " + roles[clase];
     $("#stats").innerHTML = [
-      ["AUMENTO", (zoom * 100) / 6, zoom + "×"],
+      ["CADENCIA", f.rpm / 11, f.rpm + " RPM"],
+      ["CARGADOR", f.balas, String(f.balas)],
+      ["RECARGA", f.recarga * 20, f.recarga + " s"],
+      ["AUMENTO", (zoom * 100) / 8, zoom + "×"],
       ["ESTABILIDAD", estabilidad],
       ["RETROCESO", retroceso],
       ["RUIDO", ruido],

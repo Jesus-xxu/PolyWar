@@ -3,234 +3,8 @@ import { roles, armas, capacidad, estadisticas, secundaria } from "./equipo.js";
 import { mecanismo } from "./sonido.js";
 import * as T from "three";
 
-// El eje -Z apunta hacia la boca del cañón.
-export function crearArma(tipo, mesh) {
-  const arma = new T.Group();
-  const metal = 0x303639,
-    negro = 0x161b20,
-    gris = 0x596063;
-  const acabado = [metal, negro, 0xac8959, 0x575e42, metal][tipo];
-  const largo = [0.49, 0.31, 0.46, 0.68, 0.17][tipo];
-  let padre = arma;
-  const pieza = (...args) => mesh(padre, ...args);
-  const miras = [],
-    bocas = [],
-    empunaduras = [];
-  const apoyoZ = tipo === 1 ? -0.179 : -0.24;
-  function opcion(lista) {
-    padre = grupo(arma);
-    lista.push(padre);
-    padre.visible = lista.length === 1;
-  }
-  const tubo = (color, y, z, r, len) => {
-    const p = pieza(
-      color,
-      0,
-      y,
-      z,
-      r,
-      r,
-      len,
-      new T.CylinderGeometry(1, 1, 1, 12),
-    );
-    p.scale.set(r, len, r);
-    p.rotation.x = Math.PI / 2;
-    return p;
-  };
-  const pistola = tipo === 4;
-  pieza(acabado, 0, 0, 0, 0.067, 0.083, pistola ? 0.19 : 0.27);
-  pieza(negro, 0, -0.09, 0.052, 0.053, 0.14, 0.073).rotation.x = -0.22;
-  pieza(gris, 0, -0.065, -0.006, 0.026, 0.012, 0.068);
-  pieza(negro, 0, -0.051, -0.035, 0.024, 0.036, 0.012);
-  pieza(negro, -0.034, 0.008, -0.012, 0.006, 0.026, 0.08);
-  for (let i = 0; i < 6; i++)
-    pieza(gris, -0.035, 0.005, 0.046 + i * 0.009, 0.004, 0.04, 0.003);
-  if (pistola) {
-    for (const lado of [-1, 1])
-      pieza(negro, lado * 0.017, 0.05, 0.08, 0.012, 0.018, 0.019);
-    pieza(0xffa143, 0, 0.05, -0.08, 0.008, 0.02, 0.01);
-  } else {
-    tubo(negro, 0, 0.23, 0.024, 0.24);
-    pieza(acabado, 0, -0.018, 0.31, 0.066, 0.103, 0.17);
-    pieza(negro, 0, -0.027, 0.397, 0.074, 0.132, 0.023);
-    tubo(metal, 0, -largo / 2, 0.017, largo);
-    for (const s of [-1, 1]) {
-      pieza(gris, s * 0.034, 0.004, 0.052, 0.004, 0.009, 0.014);
-      pieza(negro, s * 0.035, -0.016, 0.008, 0.009, 0.013, 0.034);
-      pieza(metal, s * 0.026, -0.025, 0.296, 0.015, 0.039, 0.106).rotation.x =
-        0.19;
-    }
-    pieza(gris, 0, -0.008, 0.352, 0.069, 0.008, 0.068);
-    pieza(negro, 0, 0.034, 0.296, 0.063, 0.014, 0.118);
-    const guard = largo * (tipo === 3 ? 0.48 : 0.77);
-    pieza(acabado, 0, 0, -guard / 2, 0.075, 0.082, guard);
-    for (let i = 0; i < guard / 0.019; i++) {
-      pieza(negro, 0, 0.044, -i * 0.019, 0.056, 0.012, 0.012);
-      pieza(negro, -0.038, 0, -i * 0.019, 0.003, 0.017, 0.012);
-    }
-
-    opcion(miras);
-    for (const lado of [-1, 1])
-      pieza(negro, lado * 0.016, 0.073, 0.089, 0.012, 0.046, 0.019);
-    pieza(metal, 0, 0.064, -guard + 0.014, 0.012, 0.041, 0.017);
-    pieza(0xffae59, 0, 0.084, -guard + 0.014, 0.006, 0.007, 0.012);
-    opcion(miras);
-    pieza(metal, 0, 0.053, 0.01, 0.055, 0.023, 0.109);
-    for (const lado of [-1, 1])
-      pieza(metal, lado * 0.034, 0.092, 0.026, 0.009, 0.071, 0.045);
-    pieza(metal, 0, 0.128, 0.026, 0.077, 0.009, 0.045);
-    const cristal = pieza(0x66ceec, 0, 0.092, 0.022, 0.059, 0.062, 0.001);
-    cristal.material = new T.MeshBasicMaterial({
-      color: 0x66ceec,
-      transparent: true,
-      opacity: 0.13,
-      depthWrite: false,
-    });
-    opcion(miras);
-    pieza(negro, 0, 0.061, 0.015, 0.041, 0.031, 0.074);
-    pieza(
-      negro,
-      0,
-      0.092,
-      0.027,
-      1,
-      1,
-      1,
-      new T.TorusGeometry(0.032, 0.006, 5, 20),
-    );
-    pieza(gris, 0.035, 0.101, 0.02, 0.013, 0.018, 0.02);
-    opcion(miras);
-    for (const z of [-0.082, 0.08])
-      pieza(negro, 0, 0.064, z, 0.046, 0.038, 0.024);
-    tubo(negro, 0.092, 0, 0.031, 0.28);
-    for (const z of [-0.14, 0.13]) tubo(metal, 0.092, z, 0.044, 0.078);
-    tubo(0x23546a, 0.092, 0.17, 0.036, 0.004);
-    pieza(negro, 0, 0.128, 0, 0.04, 0.042, 0.04);
-    pieza(gris, -0.036, 0.092, 0.005, 0.025, 0.034, 0.034);
-    opcion(bocas);
-    tubo(negro, 0, -largo, 0.021, 0.065);
-    opcion(bocas);
-    tubo(negro, 0, -largo - 0.079, 0.033, 0.193);
-    for (const d of [0, 0.013, 0.147, 0.16])
-      tubo(metal, 0, -largo - d, 0.035, 0.009);
-    opcion(bocas);
-    tubo(gris, 0, -largo - 0.028, 0.026, 0.102);
-    for (const d of [0, 0.026, 0.052])
-      pieza(negro, 0, 0, -largo - d, 0.055, 0.025, 0.014);
-    opcion(empunaduras);
-    opcion(empunaduras);
-    pieza(metal, 0, -0.049, apoyoZ, 0.048, 0.028, 0.084);
-    pieza(negro, 0, -0.117, apoyoZ, 0.036, 0.142, 0.044);
-    for (let i = 0; i < 6; i++)
-      pieza(gris, 0, -0.082 - i * 0.017, apoyoZ, 0.038, 0.005, 0.046);
-    opcion(empunaduras);
-    pieza(negro, 0, -0.051, apoyoZ, 0.05, 0.028, 0.134);
-    pieza(metal, 0, -0.085, apoyoZ, 0.045, 0.045, 0.124).rotation.x = 0.56;
-    pieza(negro, 0, -0.09, apoyoZ + 0.041, 0.047, 0.068, 0.036);
-    for (const opcion of [...miras, ...bocas, ...empunaduras]) agrupar(opcion);
-    padre = arma;
-  }
-  function configurar(config) {
-    for (const [lista, seleccion] of [
-      [miras, config.mira],
-      [bocas, config.boca],
-      [empunaduras, config.agarre],
-    ]) {
-      lista.forEach((g, i) => (g.visible = i === seleccion));
-    }
-  }
-  if (tipo === 0) {
-    tubo(gris, 0, -0.425, 0.021, 0.018);
-  } else if (tipo === 1) {
-    tubo(gris, 0.033, -0.197, 0.013, 0.152);
-  } else if (tipo === 2) {
-    pieza(acabado, 0, 0.027, 0.298, 0.072, 0.041, 0.146);
-  }
-  agrupar(arma);
-  const flash = pieza(0xffcf60, 0, 0, -largo - 0.075, 0.07, 0.07, 0.15);
-  flash.material = new T.MeshBasicMaterial({ color: 0xffce62 });
-  flash.visible = false;
-  // Las piezas móviles conservan ejes locales incluso cuando gira el arma.
-  const alto = [0.157, 0.181, 0.151, 0.087, 0.121][tipo];
-  const ancho = tipo === 1 ? 0.033 : 0.05;
-  const anclaje = new T.Vector3(
-    0,
-    pistola ? -0.13 : -0.039,
-    pistola ? 0.064 : -0.081,
-  );
-  const cargador = new T.Group();
-  arma.add(cargador);
-  cargador.position.copy(anclaje);
-  cargador.rotation.x = pistola ? -0.19 : 0.17;
-  mesh(cargador, metal, 0, -alto / 2, 0, ancho, alto, 0.065);
-  mesh(cargador, negro, 0, -alto, 0, ancho + 0.007, 0.014, 0.072);
-  for (const z of [-0.018, 0.009])
-    mesh(cargador, negro, -ancho / 2, -alto * 0.5, z, 0.003, alto * 0.7, 0.006);
-  if (tipo === 1)
-    mesh(
-      cargador,
-      metal,
-      0,
-      -alto - 0.018,
-      -0.004,
-      ancho,
-      0.045,
-      0.065,
-    ).rotation.x = 0.22;
-  const cartucho = mesh(
-    cargador,
-    0xd7a245,
-    0,
-    0.001,
-    0,
-    0.008,
-    0.051,
-    0.008,
-    new T.CylinderGeometry(1, 1, 1, 8),
-  );
-  cartucho.rotation.x = Math.PI / 2;
-  cartucho.visible = false;
-  const palanca = new T.Group();
-  const origen = new T.Vector3(
-    ...[
-      [-0.041, 0.033, 0.124],
-      [-0.054, 0.032, -0.164],
-      [-0.062, 0.019, -0.082],
-      [0.069, 0.012, 0.067],
-      [0, 0.018, 0.063],
-    ][tipo],
-  );
-  arma.add(palanca);
-  palanca.position.copy(origen);
-  mesh(palanca, gris, 0, 0, 0, pistola ? 0.074 : 0.06, 0.016, 0.018);
-  mesh(
-    palanca,
-    negro,
-    tipo === 3 ? 0.016 : -0.015,
-    0,
-    0,
-    0.024,
-    tipo === 0 ? 0.014 : 0.025,
-    0.028,
-  );
-  if (tipo === 0)
-    for (const z of [-0.007, 0, 0.007])
-      mesh(palanca, gris, -0.019, 0.007, z, 0.019, 0.002, 0.003);
-
-  return {
-    arma,
-    flash,
-    cargador,
-    cartucho,
-    anclaje,
-    alto,
-    palanca,
-    origen,
-    configurar,
-    apoyoZ,
-  };
-}
-
+import { crearArma } from "./modelos.js";
+import { catalogo } from "./equipo.js";
 const { clamp, lerp, damp, smoothstep } = T.MathUtils;
 const eje = new T.Vector3(0, 1, 0);
 
@@ -256,6 +30,9 @@ function guante(mesh, lado) {
   } else {
     parte(cuero, -0.037, -0.023, 0.051, 0.078, 0.075, 0.047);
   }
+  for (let i = 0; i < 3; i++)
+    parte(0x7a725a, lado * 0.07, -0.011, 0.019 * (i - 1), 0.008, 0.03, 0.011);
+  parte(0x312f26, lado * 0.047, -0.042, 0.042, 0.079, 0.018, 0.045);
   agrupar(g);
   return g;
 }
@@ -407,20 +184,20 @@ const etapas = [
   [0.763, "tirar"],
   [0.88, "soltar"],
 ];
-const cadencia = [0.095, 0.077, 0.115, 0.95, 0.18];
-const duraciones = [2.15, 2.04, 2.22, 2.58, 1.72];
-
 export function arsenal(mesh, hud, impacto) {
   const escena = new T.Scene(),
     cam = new T.PerspectiveCamera(61, 1, 0.01, 4);
   const luz = new T.DirectionalLight(0xffebce, 2.3);
   luz.position.set(-3, 5, 2);
   escena.add(luz, new T.HemisphereLight(0xe0f4ff, 0xb6a78c, 1.7));
-  const modelos = Array.from({ length: 5 }, (_, tipo) => {
-    const m = equipar(mesh, tipo);
-    escena.add(m.arma);
-    return m;
-  });
+  const modelos = [];
+  function obtener(tipo) {
+    if (!modelos[tipo]) {
+      modelos[tipo] = equipar(mesh, tipo);
+      escena.add(modelos[tipo].arma);
+    }
+    return modelos[tipo];
+  }
   const izquierdo = brazo(mesh, escena, -1),
     derecho = brazo(mesh, escena, 1);
   const vainas = eyeccion(escena),
@@ -443,18 +220,26 @@ export function arsenal(mesh, hud, impacto) {
     swayY;
   function info() {
     const a = municion[slot];
-    hud.textContent =
-      roles[clase] +
-      " · " +
-      a.nombre +
-      "  " +
-      (recarga ? "RECARGANDO" : a.n + " / " + a.reserva);
+    hud.querySelector(".weapon").textContent = a.nombre;
+    hud.querySelector(".mode").textContent = recarga
+      ? "RECARGANDO"
+      : catalogo[slot].auto
+        ? "AUTO"
+        : catalogo[slot].rpm < 100
+          ? "CERROJO"
+          : "SEMI";
+    hud.querySelector(".count").textContent = String(a.n).padStart(2, "0");
+    hud.querySelector(".reserve").textContent = "/ " + a.reserva;
+    hud
+      .querySelector(".rounds")
+      .style.setProperty("--ammo", (a.n / a.max) * 100 + "%");
+    hud.classList.toggle("low", a.n <= a.max * 0.2);
   }
   function cambiar(n) {
     slot = n;
     config = slot === 4 ? secundaria : equipo;
     stats = estadisticas(config);
-    const m = modelos[slot];
+    const m = obtener(slot);
     m.configurar(config);
     if (slot !== 4)
       m.apoyo.set(0, [-0.054, -0.115, -0.091][config.agarre], m.apoyoZ);
@@ -495,7 +280,7 @@ export function arsenal(mesh, hud, impacto) {
       cambiar(code === "Digit1" ? equipo.tipo : 4);
     const a = municion[slot];
     if (code === "KeyR" && !recarga && a.n < a.max && a.reserva) {
-      recarga = duraciones[slot];
+      recarga = catalogo[slot].recarga;
       info();
     }
   }
@@ -514,7 +299,7 @@ export function arsenal(mesh, hud, impacto) {
     retroceso = Math.max(0, retroceso - dt * 9);
     let t = 0;
     if (recarga) {
-      const duracion = duraciones[slot],
+      const duracion = catalogo[slot].recarga,
         previo = 1 - recarga / duracion;
       recarga = Math.max(0, recarga - dt);
       t = 1 - recarga / duracion;
@@ -527,10 +312,11 @@ export function arsenal(mesh, hud, impacto) {
         info();
       }
     }
-    const tiro = !recarga && !espera && a.n && (pulso || (disparo && slot < 3));
+    const tiro =
+      !recarga && !espera && a.n && (pulso || (disparo && catalogo[slot].auto));
     if (tiro) {
       a.n--;
-      espera = cadencia[slot];
+      espera = 60 / catalogo[slot].rpm;
       retroceso = 1;
       impacto(slot, config.boca === 1);
       info();
@@ -541,8 +327,10 @@ export function arsenal(mesh, hud, impacto) {
     ads = damp(ads, apuntando ? 1 : 0, 25, dt);
     if (apuntando && ads > 0.992) ads = 1;
     if (!apuntando && ads < 0.008) ads = 0;
-    const visor = ads > 0.8 && config.mira === 3;
+    const visor = ads > 0.8 && config.mira >= 3;
     panel.classList.toggle("scope", visor);
+    panel.classList.toggle("acog", config.mira === 3);
+    panel.classList.toggle("fine", config.mira === 5);
     panel.classList.toggle(
       "ads",
       ads === 1 && (config.mira === 1 || config.mira === 2),
@@ -561,7 +349,7 @@ export function arsenal(mesh, hud, impacto) {
     const y = 0.011 * Math.cos(fase * 2) * marcha - 0.004 * swayY;
     // Con ADS completo, el centro del cristal local (0, altura) está en el eje -Z.
     // El balanceo al apuntar pivota alrededor de la mira.
-    const altura = slot === 4 ? 0.05 : config.mira === 0 ? 0.09 : 0.092;
+    const altura = slot === 4 ? 0.05 : config.mira === 0 ? 0.09 : 0.105;
     const patada = (retroceso * stats.retroceso) / 58;
     const pulsoManos = (100 - stats.estabilidad) / 40;
     Object.assign(estado, {
@@ -584,7 +372,7 @@ export function arsenal(mesh, hud, impacto) {
         0.63 * carga,
       "YXZ",
     );
-    animarRecarga(m, t, slot);
+    animarRecarga(m, t, catalogo[slot].base);
     if (!recarga) {
       m.palanca.position.z += retroceso * 0.028;
 
@@ -596,13 +384,13 @@ export function arsenal(mesh, hud, impacto) {
     }
     izquierdo(m.izquierda, !visor);
     derecho(m.derecha, !visor);
-    if (tiro && !visor) vainas.expulsar(m.arma, slot);
+    if (tiro && !visor) vainas.expulsar(m.arma, catalogo[slot].base);
     return apuntando ? stats.fov : 74;
   }
   const lente = panel.querySelector("#optic");
   let fovAnterior = 0;
   function dibujar(renderer, camera) {
-    // Proyección de una separación de 1 mrad durante el zoom de la M24.
+    // Escala angular de las divisiones en el plano focal.
     if (panel.classList.contains("scope") && camera.fov !== fovAnterior) {
       fovAnterior = camera.fov;
       const radio = 1000 * Math.tan((camera.fov * Math.PI) / 360);

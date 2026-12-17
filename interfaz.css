@@ -1,0 +1,535 @@
+/* Configuración de armas */
+:root {
+  --lime: #ffbf58;
+}
+#clima {
+  font-size: 10px;
+  gap: 4px;
+}
+#entorno {
+  height: 34px;
+  font-size: 13px;
+}
+.armory main {
+  background: radial-gradient(ellipse at 61% 44%, transparent 20%, #0007);
+  font-family: "Arial Narrow", Arial, sans-serif;
+}
+.armory header,
+.armory .caption {
+  background: #08090b;
+  border-color: #282c30;
+}
+.armory #content {
+  padding: 0;
+  align-items: stretch;
+}
+.armory #preview {
+  position: absolute;
+  inset: 12% 0 26% 21%;
+}
+.armory section {
+  padding: 0;
+  width: 100%;
+  overflow: visible;
+}
+.armory #clima,
+.armory h1,
+.armory #eyebrow,
+.armory .caption,
+.armory .map,
+.armory .tag {
+  display: none;
+}
+.armory header {
+  height: 9vh;
+  min-height: 44px;
+}
+.armory .logo {
+  font-size: 20px;
+}
+.armory nav button {
+  font-size: 12px;
+}
+#lista {
+  position: absolute;
+  top: 11%;
+  bottom: 12%;
+  left: 2%;
+  width: 16%;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #eaeaea #171719;
+  direction: rtl;
+  border-left: 1px solid #eee;
+  padding-left: 6px;
+}
+#lista > * {
+  direction: ltr;
+}
+#lista h3 {
+  font: 600 clamp(9px, 0.82vw, 13px) Arial;
+  margin: 14px 0 7px;
+  text-transform: uppercase;
+  text-align: left;
+  color: #d9d9dc;
+}
+#lista h3:first-child {
+  margin-top: 0;
+}
+#lista button {
+  display: block;
+  text-align: center;
+  background: #18181a;
+  color: #ddd;
+  border: 1px solid #222225;
+  margin: 2px 0;
+  padding: 6px 2px;
+  font-size: clamp(10px, 0.91vw, 14px);
+  width: 100%;
+  text-transform: uppercase;
+}
+#lista svg {
+  display: block;
+  margin: 0 auto;
+  width: 86%;
+  height: clamp(29px, 5.5vh, 66px);
+}
+#lista button[aria-pressed="true"] {
+  background: #343537;
+  color: white;
+  border-color: #fff;
+}
+#lista button:hover {
+  background: #27282a;
+}
+.armory #weaponName {
+  width: 100%;
+  left: 0;
+  top: 1%;
+  font:
+    400 clamp(24px, 3vw, 52px) "Arial Narrow",
+    sans-serif;
+  text-align: center;
+  letter-spacing: 1px;
+}
+.armory #weaponName:after {
+  display: block;
+  content: attr(data-family);
+  font: bold 11px monospace;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  margin-top: 7px;
+  color: #bebec0;
+}
+.armory #stats {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+  position: fixed;
+  bottom: 12%;
+  left: 20%;
+  width: 20%;
+  transform: none;
+  background: #08090ad6;
+  padding: 8px;
+}
+.armory .labels {
+  font-size: clamp(9px, 0.76vw, 13px);
+  letter-spacing: 0.4px;
+  font-weight: 500;
+}
+.armory .labels span {
+  color: white;
+}
+.armory .meter {
+  height: 1px;
+  margin: 3px 0 0;
+  background: #585858;
+}
+.armory .meter div {
+  background: white;
+}
+.armory #choices {
+  position: absolute;
+  bottom: 12%;
+  right: 3vw;
+  display: flex;
+  width: 54%;
+  gap: 2vw;
+  border-top: 1px solid #777;
+  padding-top: 18px;
+}
+.armory label {
+  flex: 1;
+  min-width: 0;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: #abaeb3;
+}
+.armory select {
+  width: 100%;
+  height: 38px;
+  font-size: clamp(11px, 1vw, 16px);
+  background: #18191c;
+  padding: 0 4px;
+  color: #fff;
+  border: 0;
+  border-bottom: 2px solid #dc9b58;
+}
+.armory #deploy {
+  position: fixed;
+  bottom: 2.6vh;
+  right: 3vw;
+  width: 185px;
+  height: 38px;
+  background: white;
+  font-size: 13px;
+}
+.armory #deploy:after {
+  font-size: 19px;
+}
+.armory #deploy:hover {
+  background: var(--lime);
+}
+.armory #content:after {
+  content: "EQUIPAMIENTO  /  ARMA PRINCIPAL　　　　↔  ARRASTRA PARA GIRAR";
+  position: fixed;
+  bottom: 4.4vh;
+  left: 2vw;
+  font: 11px monospace;
+  color: #bbb;
+}
+/* Instrumentos */
+aside {
+  font:
+    600 12px Arial,
+    sans-serif;
+  color: #fafafa;
+  letter-spacing: 0.25px;
+  text-shadow:
+    0 1px 3px #000,
+    0 0 3px #0009;
+  background: radial-gradient(ellipse at center, transparent 59%, #06100d30);
+}
+aside footer {
+  bottom: 3.8%;
+  left: 2.8%;
+  right: 2.8%;
+  align-items: end;
+}
+aside:after {
+  font: 13px Arial;
+  color: #fff9;
+}
+#perspectiva {
+  border: 0;
+  left: 2%;
+  top: 2.5%;
+  font-size: 10px;
+  padding: 5px 8px;
+  background: #131b1d59;
+}
+#perspectiva span {
+  color: white;
+}
+#ayuda {
+  position: absolute;
+  left: 2.7%;
+  top: 15%;
+  text-align: left;
+  line-height: 1.8;
+  font-size: 10px;
+  animation: fade 8s forwards;
+}
+@keyframes fade {
+  0%,
+  65% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+#cursor:not([hidden]) ~ #ayuda {
+  animation: none;
+}
+#fps {
+  font-size: 10px;
+  top: 2.8%;
+  right: 2.5%;
+}
+#score,
+aside.scope #score {
+  position: absolute;
+  top: 5.4%;
+  right: 2.5%;
+  font: 600 11px monospace;
+  letter-spacing: 0.3px;
+}
+#compass {
+  position: absolute;
+  top: 3.4%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(44vw, 490px);
+  height: 36px;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 15% 85%, transparent);
+}
+#ticks {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  display: flex;
+  width: max-content;
+}
+#ticks i {
+  width: 48px;
+  padding-top: 10px;
+  font: 600 11px monospace;
+  background:
+    linear-gradient(#fff, #fff) center top/1px 7px no-repeat,
+    linear-gradient(#fff9, #fff9) left top/1px 4px no-repeat;
+}
+#heading {
+  font: bold 10px monospace;
+  position: absolute;
+  top: 23px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  color: white;
+}
+#objective {
+  position: absolute;
+  top: 14%;
+  display: grid;
+  gap: 5px;
+  place-items: center;
+  transform: translateX(-50%);
+}
+#objective b {
+  background: #14181899;
+  box-shadow: 0 0 0 1px #0005;
+  border: 1px solid #ffca53;
+  color: #ffdf73;
+  padding: 4px 8px;
+  clip-path: polygon(0 0, 100% 0, 100% 80%, 50% 100%, 0 80%);
+}
+#objective small {
+  color: white;
+  font-size: 10px;
+}
+#hit {
+  opacity: 0;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 36px;
+  filter: drop-shadow(0 0 1px #171717);
+}
+#salud {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: left;
+  font-size: 14px;
+}
+#salud svg {
+  height: 48px;
+}
+#salud [role="meter"] {
+  width: clamp(85px, 10vw, 156px);
+  height: 5px;
+  background: repeating-linear-gradient(
+    90deg,
+    white 0 calc(10% - 1px),
+    #0006 calc(10% - 1px) 10%
+  );
+  margin: 5px 0;
+}
+#rol,
+.mode {
+  font: 700 10px Arial;
+  letter-spacing: 1px;
+  color: white;
+  text-transform: uppercase;
+}
+#kit {
+  min-width: clamp(138px, 12vw, 185px);
+  font: 600 14px Arial;
+}
+.linea {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+.weapon {
+  margin-right: auto;
+  letter-spacing: 0.5px;
+}
+.count {
+  font-size: 34px;
+  line-height: 1.1;
+}
+.reserve {
+  font-size: 17px;
+}
+.magazines {
+  font-size: 17px;
+  margin-left: auto;
+  letter-spacing: 2px;
+}
+.rounds {
+  height: 8px;
+  margin-top: 6px;
+  background: linear-gradient(to right, #fff var(--ammo), #1118 var(--ammo));
+  mask-image: repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 5px);
+}
+.low .count {
+  color: #ff9468;
+}
+aside.scope {
+  --r: 30vmin;
+  background: radial-gradient(
+    circle,
+    #badae309 0,
+    #25869c0a calc(var(--r) - 5vmin),
+    #0b151b77 calc(var(--r) - 1vmin),
+    #060707 var(--r),
+    #383a37 calc(var(--r) + 0.4vmin),
+    #101214 calc(var(--r) + 1vmin),
+    #1c1c1c calc(var(--r) + 3.7vmin),
+    #020306 calc(var(--r) + 4vmin),
+    #05080866 calc(var(--r) + 4.4vmin),
+    #11171985 65vmin
+  );
+}
+aside.scope #optic {
+  clip-path: circle(var(--r));
+  text-shadow: none;
+}
+#chevron,
+.acog #optic text,
+.acog #optic > circle,
+.acog #optic use:nth-of-type(4),
+.scope #objective,
+.scope #ayuda {
+  display: none;
+}
+.acog #chevron,
+.scope #miraCuerpo {
+  display: block;
+}
+.scope.acog {
+  --r: 25vmin;
+}
+.scope.fine {
+  --r: 32vmin;
+}
+.fine #optic {
+  color: #281700;
+}
+#miraCuerpo {
+  display: none;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+}
+#miraCuerpo i {
+  position: absolute;
+  background: linear-gradient(90deg, #101211, #393a38, #131514);
+  left: -6vmin;
+  bottom: calc(var(--r) + 3vmin);
+  width: 12vmin;
+  height: 4vmin;
+  border-radius: 10% 10% 0 0;
+  border-top: 0.45vmin solid #111;
+}
+#miraCuerpo i:nth-child(2) {
+  left: calc(var(--r) + 1vmin);
+  bottom: -3vmin;
+  height: 7vmin;
+  width: 6vmin;
+}
+#miraCuerpo i:nth-child(3) {
+  left: -16vmin;
+  top: calc(var(--r) + 3vmin);
+  width: 32vmin;
+  height: 30vmin;
+  background: repeating-linear-gradient(
+    #121316,
+    #111619 1.6vmin,
+    #33383a 2vmin
+  );
+  clip-path: polygon(13% 0, 87% 0, 100% 100%, 0% 100%);
+}
+@media (max-width: 760px) {
+  .armory #lista {
+    width: 23%;
+    bottom: 13%;
+  }
+  .armory #preview {
+    left: 26%;
+  }
+  .armory #stats {
+    left: 26%;
+    width: 30%;
+    padding: 4px;
+    gap: 1px;
+    bottom: 12%;
+  }
+  .armory #choices {
+    width: 37%;
+    display: grid;
+    gap: 4px;
+    bottom: 12%;
+    padding-top: 5px;
+  }
+  .armory label {
+    font-size: 9px;
+    gap: 2px;
+  }
+  .armory select {
+    height: 25px;
+  }
+  .armory #content:after {
+    content: "EQUIPAMIENTO";
+  }
+  #perspectiva {
+    font-size: 0;
+    gap: 0;
+  }
+  #perspectiva span {
+    font-size: 12px;
+  }
+  #fps {
+    display: block;
+  }
+  #kit {
+    font-size: 11px;
+  }
+  #score {
+    font-size: 10px;
+  }
+  #compass {
+    width: 48vw;
+  }
+  #salud svg {
+    height: 35px;
+  }
+}
+
+aside:not(.scope) {
+  background: none;
+}
+aside.dot #holo {
+  width: clamp(32px, 6vh, 52px);
+  filter: drop-shadow(0 0 2px #ff1400);
+}
+#lista button {
+  font-weight: 600;
+}

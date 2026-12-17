@@ -34,7 +34,7 @@ export function mapa(scene) {
       ),
     );
   }
-  const tierra = 0x969363,
+  const tierra = 0x858158,
     acero = 0x394647,
     cal = 0xd4c9ac,
     rojo = 0xba5035;
@@ -103,6 +103,62 @@ export function mapa(scene) {
   torre(-19, -23);
   torre(21, 23);
   function barracon(x, z, w, color) {
+    if (Math.abs(x) < 14 && Math.abs(z) < 20) {
+      // Acceso norte y sur, dos vanos laterales, puesto de control iluminado.
+      muro(0x3c4848, x, 3.04, z, w + 0.32, 0.18, 4.58);
+      caja(0x648386, x, 0.007, z, w, 0.014, 4.18);
+      for (const lado of [-1, 1]) {
+        const frente = z + lado * 2;
+        for (const dir of [-1, 1]) {
+          const cx = x + dir * (w / 4 + 0.44);
+          muro(color, cx, 1.51, frente, w / 2 - 0.88, 3.02, 0.19);
+          caja(
+            0x345552,
+            cx,
+            0.531,
+            frente - lado * 0.101,
+            w / 2 - 0.88,
+            1.05,
+            0.018,
+          );
+          caja(
+            0x4d605c,
+            cx,
+            0.22,
+            frente + lado * 0.104,
+            w / 2 - 0.88,
+            0.44,
+            0.032,
+          );
+          caja(acero, x + dir * 0.88, 1.18, frente, 0.073, 2.36, 0.23);
+        }
+        muro(color, x, 2.68, frente, 1.76, 0.64, 0.2);
+        caja(acero, x, 2.36, frente, 1.83, 0.065, 0.23);
+        const lateral = x + lado * (w * 0.5 - 0.095);
+        muro(0x49675f, lateral, 0.564, z, 0.19, 1.128, 4);
+        muro(color, lateral, 2.69, z, 0.19, 0.665, 4);
+        for (const d of [-1, 1])
+          muro(color, lateral, 1.72, z + d * 1.65, 0.19, 1.31, 0.7);
+        caja(0x273335, lateral, 1.14, z, 0.24, 0.06, 2.74);
+        caja(0x273335, lateral, 1.74, z, 0.072, 1.25, 0.065);
+        caja(0x202b2d, x + lado * 1.32, 2.9, z, 0.33, 0.09, 1.9);
+        caja(0xd8ffff, x + lado * 1.32, 2.844, z, 0.25, 0.035, 1.74);
+        caja(
+          lado === 1 ? 0x36579e : 0xb05a3f,
+          x + lado * 0.67,
+          0.021,
+          z,
+          0.055,
+          0.012,
+          4.21,
+        );
+        muro(0x294044, x + lado * 1.86, 0.46, z + 0.84, 0.66, 0.92, 1.56);
+        caja(0xa2b3a6, x + lado * 1.86, 0.948, z + 0.84, 0.73, 0.07, 1.65);
+        caja(0x202d30, x + lado * 1.86, 1.21, z + 1, 0.49, 0.39, 0.084);
+        caja(0x61a7a0, x + lado * 1.86, 1.21, z + 0.954, 0.437, 0.34, 0.012);
+      }
+      return;
+    }
     muro(color, x, 1.53, z, w, 3.06, 4.2);
     caja(0x343e3d, x, 3.13, z, w + 0.42, 0.21, 4.6);
     for (const s of [-1, 1]) {
@@ -212,32 +268,195 @@ export function mapa(scene) {
       84 * Math.cos(a),
       -1,
       84 * Math.sin(a),
-      53,
-      29 + random() * 58,
+      77,
+      18 + random() * 25,
       47,
       cono,
     );
   }
-  for (let i = 0; i < 138; i++) {
+
+  const roca = new T.DodecahedronGeometry(0.5, 0);
+  const rama = new T.ConeGeometry(0.5, 1, 6);
+  for (let i = 0; i < 73; i++) {
     const a = i * 2.4,
-      r = 33 + random() * 28;
-    const x = r * Math.cos(a),
-      z = r * Math.sin(a),
-      h = 4 + random() * 9;
-    if (abs(x) < 3) continue;
-    caja(0x493d30, x, h * 0.2, z, 0.35, h * 0.4, 0.35);
-    for (let j = 0; j < 3; j++)
+      r = 27 + random() * 27;
+    let x = r * Math.cos(a),
+      z = r * Math.sin(a);
+    if (i < 12) {
+      x = (i % 2 ? -1 : 1) * (14.8 + random() * 2);
+      z = -20 + Math.floor(i / 2) * 7.6;
+    }
+    if (abs(x) < 2.8) continue;
+    const h = 4.5 + random() * 7;
+    caja(0x4b3829, x, h * 0.45, z, 0.052 * h, h * 0.9, 0.049 * h);
+    for (let j = 0; j < 5; j++) {
+      const tamaño = h * (0.55 - 0.069 * j);
+      const altura = h * (0.37 + j * 0.132);
       caja(
-        [0x244942, 0x32564b, 0x426451][j],
+        [0x23372a, 0x28382c, 0x31412e, 0x394930, 0x495736][j],
         x,
-        h * (0.42 + j * 0.18),
+        altura,
         z,
-        h * (0.53 - j * 0.08),
-        h * 0.55,
-        h * (0.53 - j * 0.08),
-        cono,
+        tamaño,
+        h * 0.264,
+        tamaño,
+        rama,
+      ).rotation.y = j * 0.49;
+      if (i < 12)
+        for (let n = 0; n < 4; n++) {
+          const ang = n * Math.PI * 0.5 + j * 0.4;
+          const ramita = caja(
+            j % 2 ? 0x25392c : 0x31412d,
+            x + Math.sin(ang) * tamaño * 0.33,
+            altura - h * 0.06,
+            z + Math.cos(ang) * tamaño * 0.33,
+            tamaño * 0.32,
+            h * 0.142,
+            tamaño * 0.53,
+            rama,
+          );
+          ramita.rotation.set(0.42, ang, 0, "YXZ");
+        }
+    }
+  }
+  for (let i = 0; i < 158; i++) {
+    const s = i % 2 ? 1 : -1,
+      x = s * (3.65 + random() * 15),
+      z = -21 + random() * 44;
+    if (
+      terreno(x, z) < 0 ||
+      bloques.some((b) => b.containsPoint(new T.Vector3(x, 0.05, z)))
+    )
+      continue;
+    if (abs(x) > 13.5 && i % 4 < 2)
+      caja(0x656357, x, 0.21, z, 1.8 + random(), 1.39, 1.7, roca).rotation.y =
+        i;
+    for (let n = 0; n < 3; n++) {
+      const h = 0.17 + random() * 0.34;
+      const planta = caja(
+        [0x747440, 0x687139, 0x7b7f4c][n],
+        x + n * 0.099,
+        h * 0.42,
+        z,
+        h * 0.43,
+        h,
+        h * 0.56,
+        rama,
+      );
+      planta.rotation.z = 0.58 - n * 0.55;
+    }
+  }
+  for (const [x, z] of [
+    [5.05, -2.99],
+    [-4.77, 6],
+    [9.76, -7.1],
+    [-2.05, 16.4],
+  ]) {
+    // Volumen sólido y sacos individuales escalonados.
+    muro(0x827350, x, 0.423, z, 2.32, 0.846, 0.51);
+    for (let fila = 0; fila < 4; fila++)
+      for (let k = 0; k < 4; k++) {
+        caja(
+          (k + fila) % 2 ? 0xafa17a : 0x9e8b66,
+          x + (k - 1.5) * 0.565 + (fila % 2 ? -0.06 : 0.06),
+          fila * 0.228 + 0.103,
+          z,
+          0.774,
+          0.321,
+          0.72,
+          roca,
+        ).rotation.y = random() * 0.16;
+      }
+  }
+  // Árboles próximos, piedras y matas en los márgenes de la pista.
+  for (const [x, z, h] of [
+    [-5.69, -7.48, 7.8],
+    [5.52, -9.34, 6.6],
+    [-5.83, 1.1, 8.3],
+    [5.91, 8, 7.25],
+    [-11.77, -7.85, 6.8],
+    [11.3, -6.41, 7.5],
+    [-3.97, 12, 6.92],
+  ]) {
+    muro(0x463725, x, h / 2, z, 0.345, h, 0.345);
+    for (let j = 0; j < 6; j++) {
+      const anchura = 4.9 - 0.61 * j;
+      caja(
+        [0x283a29, 0x304728, 0x32482d, 0x3a5334, 0x425b39, 0x536e3c][j],
+        x,
+        h * 0.51 + j * h * 0.089,
+        z,
+        anchura,
+        1.73,
+        anchura,
+        rama,
+      ).rotation.y = j * 0.67;
+      for (let n = 0; n < 6; n++) {
+        const ang = (n * Math.PI) / 3 + 0.78 * j;
+        const fronda = caja(
+          j % 2 ? 0x293f25 : 0x3b512b,
+          x + Math.sin(ang) * anchura * 0.38,
+          h * 0.51 + j * h * 0.089 - 0.52,
+          z + Math.cos(ang) * anchura * 0.38,
+          anchura * 0.29,
+          0.72,
+          anchura * 0.56,
+          rama,
+        );
+        fronda.rotation.set(-0.28, ang, 0, "YXZ");
+      }
+    }
+    for (let i = 0; i < 6; i++)
+      caja(
+        0x53583b,
+        x + Math.cos(i) * 0.49,
+        0.145,
+        z + Math.sin(i) * 0.64,
+        0.63,
+        0.47,
+        0.69,
+        roca,
       );
   }
+  // Grúa pórtico sobre la zona de carga.
+  for (const x of [-16, -4]) {
+    caja(0xc0832f, x, 4.32, -19, 0.44, 8.64, 0.47);
+    caja(acero, x, 1.17, -19, 0.57, 2.34, 0.58);
+  }
+  caja(0xe09b32, -10, 8.56, -19, 15.3, 0.62, 0.76);
+  caja(0x5f5042, -7, 8.03, -19, 1.7, 0.46, 0.73);
+  for (const x of [-7.34, -6.66]) caja(acero, x, 6.95, -19, 0.036, 2, 0.04);
+  caja(0xd38f29, -7, 6, -19, 0.92, 0.5, 0.47);
+  // Blindado estacionado, con ocho ruedas facetadas.
+  const rueda = new T.CylinderGeometry(1, 1, 1, 10);
+  caja(0x4a5637, 6.6, 1.12, -20.4, 6.04, 1.11, 2.42);
+  caja(0x586044, 6.16, 1.79, -20.4, 3.84, 0.45, 2.18);
+  caja(0x414d37, 6.72, 2.21, -20.4, 1.8, 0.61, 1.55);
+  caja(0x343b29, 4.37, 2.27, -20.4, 3.55, 0.149, 0.17);
+  for (const s of [-1, 1])
+    for (let i = 0; i < 4; i++) {
+      const x = 4.43 + i * 1.39;
+      caja(
+        0x242627,
+        x,
+        0.58,
+        -20.4 + s * 1.11,
+        0.599,
+        0.56,
+        0.599,
+        rueda,
+      ).rotation.x = Math.PI / 2;
+      caja(
+        0x696748,
+        x,
+        0.58,
+        -20.4 + s * 1.411,
+        0.319,
+        0.064,
+        0.319,
+        rueda,
+      ).rotation.x = Math.PI / 2;
+    }
   // Pintura de los pasos de acceso y ribetes de los parapetos.
   for (const z of [-9, 8.4]) {
     for (const s of [-1, 1])
@@ -258,7 +477,54 @@ export function mapa(scene) {
         );
       }
     }
+  // Huellas estáticas de apoyo. No requieren mapas de sombras por fotograma.
+  const manchas = grupo(scene);
+  const disco = new T.CircleGeometry(1, 9);
+  for (const b of bloques) {
+    if (b.min.y > 0.1 || Math.abs(b.max.x) > 14 || Math.abs(b.max.z) > 19)
+      continue;
+    const x = (b.min.x + b.max.x) / 2,
+      z = (b.min.z + b.max.z) / 2;
+    const tapa = mesh(
+      manchas,
+      0x21251d,
+      x - 0.095,
+      0.004,
+      z - 0.12,
+      (b.max.x - b.min.x) * 0.68 + 0.22,
+      (b.max.z - b.min.z) * 0.66 + 0.17,
+      1,
+      disco,
+    );
+    tapa.rotation.x = -Math.PI / 2;
+  }
+  agrupar(manchas);
+  manchas.children[0].material = new T.MeshBasicMaterial({
+    color: 0xffffff,
+    opacity: 0.19,
+    transparent: true,
+    depthWrite: false,
+  });
+  // Cada lote mantiene una esfera local para que Three descarte los sectores
+  // fuera del encuadre sin actualizar matrices por instancia en cada frame.
+  const sectores = new Map();
+  for (const pieza of [...fijo.children]) {
+    const { x, z } = pieza.position;
+    if (pieza.scale.length() > 16) continue;
+    const exterior = abs(x) > 22 || abs(z) > 26;
+    const paso = exterior ? 28 : 14;
+    const sector = [exterior, Math.floor(x / paso), Math.floor(z / paso)].join(
+      "/",
+    );
+    if (!sectores.has(sector)) sectores.set(sector, grupo(fijo));
+    sectores.get(sector).add(pieza);
+  }
+  for (const g of sectores.values()) agrupar(g);
   agrupar(fijo);
+  fijo.traverse((o) => {
+    o.updateMatrix();
+    o.matrixAutoUpdate = false;
+  });
 
   // Misma geometría de colisión para locomoción, disparos y cámara.
   const prueba = new T.Vector3(),
@@ -279,6 +545,7 @@ export function mapa(scene) {
     if (altura(x, z) > pies + 0.22) return false;
     for (const b of bloques)
       if (
+        b.min.y < 1.99 &&
         (b.max.y > 0.91 || pies < b.max.y - 0.015) &&
         x > b.min.x - radio &&
         x < b.max.x + radio &&
@@ -334,5 +601,11 @@ export function mapa(scene) {
     }
     rayo.at(max(0, d), pos);
   }
-  return { altura, mover, ajustarCamara, limite, blancos };
+  function interior(x, z) {
+    return (
+      (abs(x + 9.5) < 3 && abs(z + 11.8) < 2.12) ||
+      (abs(x - 9.6) < 3 && abs(z - 15.1) < 2.12)
+    );
+  }
+  return { altura, mover, ajustarCamara, limite, blancos, interior };
 }

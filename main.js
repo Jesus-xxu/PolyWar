@@ -1,3 +1,6 @@
+import { optica } from "./optica.js";
+import { ambiente } from "./ambiente.js";
+import { roles } from "./equipo.js";
 import * as T from "three";
 import * as C from "cannon-es";
 import { jugador } from "./jugador.js";
@@ -17,13 +20,15 @@ const renderer = new T.WebGLRenderer({
 });
 renderer.shadowMap.enabled = false;
 renderer.setPixelRatio(1);
+const render = optica(renderer);
 const scene = new T.Scene();
 scene.background = new T.Color(0xc1dfeb);
 scene.fog = new T.FogExp2(0xc2dbe5, 0.021);
 const camera = new T.PerspectiveCamera(34, 1, 0.04, 220);
 const sol = new T.DirectionalLight(0xffedce, 2.45);
 sol.position.set(8, 12, 5);
-scene.add(sol, new T.HemisphereLight(0xe0f3ff, 0xbda88d, 1.84));
+const hemisferio = new T.HemisphereLight(0xe0f3ff, 0xbda88d, 1.84);
+scene.add(sol, hemisferio);
 
 const world = new C.World({ gravity: new C.Vec3(0, -9.81, 0) });
 const floor = new C.Body({ shape: new C.Plane() });
@@ -36,7 +41,11 @@ const body = new C.Body({
 });
 world.addBody(body);
 
-const terreno = mapa(scene);
+const mundo = new T.Group();
+scene.add(mundo);
+const terreno = mapa(mundo);
+const iluminar = ambiente(scene, mundo, sol, hemisferio);
+const clima = $("#entorno");
 const personajes = vestuario(scene);
 const vista = menu();
 const armas = arsenal(mesh, $("#kit"), disparar);
@@ -59,6 +68,11 @@ function disparar(tipo, silenciado) {
   linea.direction.normalize();
   if (terreno.limite(linea, d) < d) return;
   $("#score").textContent = "IMPACTOS " + ++aciertos;
+  $("#hit").animate(
+    [{ opacity: 1 }, { opacity: 1, offset: 0.38 }, { opacity: 0 }],
+    { duration: 230 },
+  );
+
   hit.object.material.color.setHex(0xd3fc53);
   clearTimeout(hit.object.userData.timer);
   hit.object.userData.timer = setTimeout(
@@ -95,7 +109,7 @@ function medir(dt) {
   $("#fps").textContent = Math.round(fps) + " FPS";
   const previo = escala;
   // Histéresis para evitar redimensionar la superficie de dibujo en cada frame.
-  if (fps < 51) escala = Math.max(0.62, escala - 0.13);
+  if (fps < 51) escala = Math.max(0.55, escala - 0.15);
   else if (fps > 59) escala = Math.min(1, escala + 0.04);
   if (escala !== previo) dimensionar();
   tiempo = fotogramas = 0;
@@ -111,6 +125,7 @@ function modo(activo) {
   player.reiniciar(activo);
   if (activo) {
     armas.iniciar(vista.clase, vista.equipo);
+    $("#rol").textContent = roles[vista.clase];
     aciertos = tiempo = fotogramas = 0;
     $("#score").textContent = "IMPACTOS 0";
     $("#fps").textContent = "";
@@ -190,6 +205,9 @@ addEventListener("keydown", (e) => {
 });
 addEventListener("resize", dimensionar);
 const heading = $("#heading");
+const ticks = $("#ticks"),
+  objetivo = $("#objective");
+let indiceAnterior = -1;
 const rumbos = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"];
 function jugar(dt) {
   pose = player.mover(dt);
@@ -210,14 +228,39 @@ function jugar(dt) {
     " " +
     String(grados).padStart(3, "0") +
     "°";
-  if (heading.textContent !== texto) heading.textContent = texto;
+  if (heading.textContent !== texto) {
+    heading.textContent = texto;
+    const indice = Math.floor(grados / 15);
+    if (indiceAnterior !== indice) {
+      indiceAnterior = indice;
+      ticks.innerHTML = Array.from({ length: 13 }, (_, i) => {
+        const g = ((indice + i - 6) * 15 + 360) % 360;
+        return "<i>" + (g % 45 ? g : rumbos[g / 45]) + "</i>";
+      }).join("");
+    }
+    ticks.style.transform =
+      "translateX(" + (-312 - (grados % 15) * 3.2) + "px)";
+  }
+  const distancia = pose.pies.distanceTo(terreno.blancos[1].position);
+  const angulo = Math.atan2(pose.pies.x, pose.pies.z + 14) - camera.rotation.y;
+  const posicion = (50 - 42 * Math.sin(angulo)).toFixed(2) + "%";
+  if (objetivo.style.left !== posicion) objetivo.style.left = posicion;
+  const ocultar = Math.cos(angulo) < 0 || armas.apuntando || distancia < 2;
+  if (objetivo.hidden !== ocultar) objetivo.hidden = ocultar;
+  const metros = Math.round(distancia) + " m";
+  if (objetivo.lastElementChild.textContent !== metros)
+    objetivo.lastElementChild.textContent = metros;
 }
 function presentar(dt) {
   vista.actualizar(dt);
   const movil = innerWidth <= 690;
-  const distancia = movil ? 10 : 4.41;
-  camera.position.set(movil ? camera.aspect * 0.547 : 0, 1.31, 3 + distancia);
-  camera.lookAt(camera.position.x, movil ? -0.41 : 0.966, 3);
+  const distancia = movil && !vista.armeria ? 10 : 4.41;
+  camera.position.set(
+    movil && !vista.armeria ? camera.aspect * 0.547 : 0,
+    1.31,
+    3 + distancia,
+  );
+  camera.lookAt(camera.position.x, movil && !vista.armeria ? -0.41 : 0.966, 3);
   personajes.mostrar(
     vista.clase,
     vista.equipo,
@@ -236,6 +279,18 @@ renderer.setAnimationLoop(() => {
   const dt = Math.min(transcurrido, 0.12);
   if (jugando) jugar(dt);
   else presentar(dt);
-  renderer.render(scene, camera);
+  iluminar(
+    clima.value,
+    !jugando && vista.armeria,
+    jugando && terreno.interior(pose.pies.x, pose.pies.z),
+    dt,
+  );
+  render(
+    scene,
+    camera,
+    jugando && !pose.tercera && armas.estado.ads > 0.8
+      ? armas.estado.config.mira
+      : 0,
+  );
   if (jugando && !pose.tercera) armas.dibujar(renderer, camera);
 });

@@ -1,3 +1,4 @@
+import { catalogo } from "./equipo.js";
 // Una sola fuente de ruido compartida. Cada voz tiene su propio filtro y envolvente.
 let ctx, master, ruido;
 export function beep(hz) {
@@ -74,16 +75,9 @@ function metal(t, hz, nivel) {
   tono(t + 0.007, hz * 1.41, hz * 1.32, 0.059, nivel * 0.07);
 }
 // Impulso, corte inicial, cola y retardo del mecanismo de cada modelo.
-const perfiles = [
-  [134, 2400, 0.22, 0.061],
-  [151, 2010, 0.16, 0.05],
-  [116, 1860, 0.275, 0.076],
-  [100, 1610, 0.38, 0.29],
-  [159, 2780, 0.175, 0.061],
-];
 export function disparo(tipo, silenciado = false) {
   if (!ctx) return;
-  const [hz, corte, cola, retardo] = perfiles[tipo],
+  const [hz, corte, cola, retardo] = catalogo[tipo].sonido,
     t = ctx.currentTime;
   const volumen = silenciado ? 0.26 : 1;
   golpe(t, hz, cola * 0.77, 0.63 * volumen);

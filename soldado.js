@@ -1,13 +1,13 @@
 import * as T from "three";
 import { mesh, grupo, agrupar } from "./graficos.js";
-import { crearArma } from "./armas.js";
+import { crearArma } from "./modelos.js";
 
 const carbon = 0x20292b,
   bota = 0x302d26,
   oliva = 0x525940,
   arena = 0xa5956b,
   costura = 0x706747;
-const camuflaje = [0x62694a, 0x537468, 0x957a53, 0x52604b];
+const camuflaje = [0xc3996d, 0x516457, 0x9d805a, 0x3c4e42];
 const insignias = [0xd3fc53, 0xff5450, 0xfda847, 0x76cfff];
 const eje = new T.Vector3(0, 1, 0);
 const v = (...a) => new T.Vector3(...a);
@@ -22,6 +22,27 @@ function tramo(padre, grosor, color) {
   const p = caja(nodo);
   p(color, 0, 0.5, 0, grosor, 1, grosor);
   p(oliva, 0, 0.24, 0, grosor * 1.04, 0.22, grosor * 1.04);
+  for (let i = 0; i < 4; i++) {
+    const lado = i % 2 ? 1 : -1;
+    p(
+      i === 1 ? 0x514c3b : 0x857a56,
+      lado * grosor * 0.28,
+      0.41 + i * 0.115,
+      -grosor * 0.503,
+      0.055,
+      0.076,
+      0.006,
+    );
+    p(
+      i === 2 ? 0x978361 : 0x454c3c,
+      lado * grosor * 0.5,
+      0.39 + i * 0.107,
+      0.02 * lado,
+      0.005,
+      0.084,
+      0.057,
+    );
+  }
   agrupar(nodo);
   const direccion = v();
   return (inicio, fin) => {
@@ -53,6 +74,7 @@ function extremidades(raiz, torso, lado, tela) {
   r(carbon, 0, 0, -0.026, 0.187, 0.157, 0.17);
   r(0x464d41, 0, 0.003, -0.107, 0.144, 0.118, 0.056);
   r(0x676e5a, 0, 0.003, -0.137, 0.081, 0.074, 0.012);
+  h(oliva, 0, 0.046, 0, 0.193, 0.085, 0.252);
   h(tela, 0, 0, 0, 0.178, 0.169, 0.235);
   h(carbon, lado * 0.088, 0, 0, 0.01, 0.103, 0.141);
   h(0xc5c897, lado * 0.095, 0.019, 0, 0.009, 0.018, 0.107);
@@ -89,7 +111,7 @@ function extremidades(raiz, torso, lado, tela) {
       destino.set(
         0,
         [-0.052, -0.117, -0.091][config.agarre],
-        config.tipo === 4 ? 0.006 : config.tipo === 1 ? -0.18 : -0.24,
+        config.tipo === 4 ? 0.006 : arma.userData.apoyoZ,
       );
       const f =
         T.MathUtils.smoothstep(recarga, 0, 0.15) -
@@ -130,7 +152,7 @@ export function soldado(scene, clase) {
   t(carbon, 0, 0.417, -0.236, 0.235, 0.077, 0.015);
   t(insignias[clase], 0, 0.417, -0.245, 0.17, 0.026, 0.008);
   for (let i = -1; i <= 1; i++) {
-    t(0x494e37, i * 0.137, 0.219, -0.241, 0.124, 0.205, 0.109);
+    t(0x69634c, i * 0.137, 0.219, -0.241, 0.124, 0.205, 0.109);
     t(arena, i * 0.137, 0.279, -0.248, 0.128, 0.062, 0.119);
     t(carbon, i * 0.137, 0.241, -0.31, 0.035, 0.041, 0.009);
   }
@@ -154,23 +176,47 @@ export function soldado(scene, clase) {
     t(0xefefde, 0, 0.367, 0.415, 0.142, 0.045, 0.013);
     t(0xefefde, 0, 0.367, 0.416, 0.045, 0.142, 0.012);
   }
-  c(carbon, 0, -0.008, 0, 0.263, 0.303, 0.239);
+  const piel = clase === 0 ? 0xeeb887 : carbon;
+  c(piel, 0, -0.008, 0, 0.263, 0.303, 0.239);
   c(0x121c23, 0, 0.016, -0.116, 0.311, 0.113, 0.079);
   for (const s of [-1, 1]) {
-    c(0xbb7237, s * 0.072, 0.015, -0.16, 0.127, 0.078, 0.02).rotation.y =
-      -s * 0.093;
-    c(0xffcf80, s * 0.076, 0.041, -0.173, 0.092, 0.008, 0.005);
+    c(
+      clase === 0 ? 0x1596a3 : 0x365660,
+      s * 0.072,
+      0.015,
+      -0.16,
+      0.127,
+      0.078,
+      0.02,
+    ).rotation.y = -s * 0.093;
+    c(0x95e9ef, s * 0.076, 0.041, -0.173, 0.092, 0.008, 0.005);
     c(0x282e27, s * 0.154, -0.005, -0.002, 0.064, 0.123, 0.117);
     c(oliva, s * 0.174, -0.009, 0, 0.044, 0.092, 0.098);
     c(carbon, s * 0.151, 0.104, 0, 0.043, 0.055, 0.208);
   }
+  for (const lado of [-1, 1]) {
+    c(0x383e37, lado * 0.131, -0.071, -0.062, 0.023, 0.118, 0.03).rotation.x =
+      0.68;
+    c(0x222c2c, lado * 0.139, 0.083, -0.035, 0.056, 0.06, 0.237);
+    c(0x38483a, lado * 0.154, 0.088, 0.016, 0.039, 0.032, 0.114);
+    t(carbon, lado * 0.214, 0.34, -0.215, 0.053, 0.054, 0.044);
+    t(0x4a4d3f, lado * 0.204, 0.157, 0.22, 0.117, 0.175, 0.144);
+    for (let i = 0; i < 3; i++)
+      t(0x898066, lado * 0.12, 0.235 + i * 0.061, 0.427, 0.059, 0.028, 0.013);
+  }
   c(tela, 0, 0.115, 0, 0.32, 0.112, 0.324);
   c(tela, 0, 0.188, 0.008, 0.255, 0.058, 0.258);
   c(0x373a2e, 0, 0.078, -0.136, 0.346, 0.025, 0.126);
-  c(carbon, 0, 0.149, -0.176, 0.098, 0.089, 0.052);
-  c(0x59615b, 0, 0.149, -0.207, 0.072, 0.058, 0.016);
-  for (let i = 0; i < 3; i++)
-    c(0x424c42, 0, -0.118 + i * 0.023, -0.121, 0.142, 0.011, 0.019);
+  if (clase === 0) {
+    c(0xc34223, 0, 0.126, 0, 0.329, 0.063, 0.331);
+    c(0x6f241c, 0, 0.139, -0.166, 0.085, 0.035, 0.007);
+    c(0xb87556, 0, -0.099, -0.121, 0.062, 0.009, 0.009);
+  } else {
+    c(carbon, 0, 0.149, -0.176, 0.098, 0.089, 0.052);
+    c(0x59615b, 0, 0.149, -0.207, 0.072, 0.058, 0.016);
+    for (let i = 0; i < 3; i++)
+      c(0x424c42, 0, -0.118 + i * 0.023, -0.121, 0.142, 0.011, 0.019);
+  }
   agrupar(torso);
   agrupar(cabeza);
   const lados = [-1, 1].map((l) => extremidades(raiz, torso, l, tela));
@@ -219,11 +265,11 @@ export function soldado(scene, clase) {
 
 export function vestuario(scene) {
   const soldados = Array.from({ length: 4 }, (_, i) => soldado(scene, i));
-  const modelos = Array.from({ length: 5 }, (_, i) => crearArma(i, mesh));
+  const modelos = [];
   const pedestal = grupo(scene);
   for (const [r, y, color] of [
     [0.87, 0.005, 0x273338],
-    [0.769, 0.024, 0xbadc5a],
+    [0.769, 0.024, 0xd39545],
     [0.762, 0.027, 0x435054],
   ]) {
     mesh(
@@ -268,11 +314,11 @@ export function vestuario(scene) {
   function mostrar(clase, config, pose, estado, armeria, giro, aspect) {
     const menu = !pose;
     const id = config.tipo;
-    const modelo = modelos[id];
+    const modelo = (modelos[id] ??= crearArma(id, mesh));
     const ficha = soldados[clase];
     const visible = menu || pose.tercera;
     if (ultimo !== modelo || seleccion !== config || actual !== ficha) {
-      for (const m of modelos) m.arma.visible = false;
+      modelos.forEach((m) => (m.arma.visible = false));
       for (const s of soldados) s.raiz.visible = false;
       modelo.configurar(config);
       ultimo = modelo;
@@ -290,14 +336,16 @@ export function vestuario(scene) {
     if (armeria) {
       const { arma } = modelo;
       if (arma.parent !== scene) scene.add(arma);
-      const ajuste =
-        [0.075, -0.04, 0.065, 0.22][config.tipo] +
-        (config.boca === 1 ? 0.13 : 0);
-      arma.position.set(x + ajuste, 1.2, 3);
-      arma.rotation.set(0.04, Math.PI / 2 + giro, -0.115, "ZXY");
-      arma.scale.setScalar(
-        Math.min(1.85, aspect * (config.tipo === 3 ? 0.976 : 1.1)),
+      const largo = modelo.largo + [0.036, 0.179, 0.08][config.boca];
+      const escala = Math.min(2.68, (aspect * 1.57) / (largo + 0.42));
+      const angulo = Math.PI / 2 + giro;
+      arma.position.set(
+        aspect * 0.316 + (largo - 0.39) * 0.5 * escala * Math.sin(angulo),
+        1.22,
+        3,
       );
+      arma.rotation.set(0.075, angulo, -0.045, "ZXY");
+      arma.scale.setScalar(escala);
       modelo.flash.visible = false;
       modelo.cargador.position.copy(modelo.anclaje);
       modelo.palanca.position.copy(modelo.origen);

@@ -152,6 +152,11 @@ export function jugador(world, body, camera, armas, canvas, mapa) {
     body.interpolatedPosition.y += pos.y - yAnterior;
 
     // Un contacto por media oscilación. No hay pasos en el aire o contra el límite.
+    if (mapa.interior(pos.x, pos.z) && pos.y > 1.46) {
+      pos.y = 1.46;
+      body.velocity.y = Math.min(0, body.velocity.y);
+      body.interpolatedPosition.y = Math.min(1.46, body.interpolatedPosition.y);
+    }
     const suelo = pos.y < 0.42 && Math.abs(body.velocity.y) < 0.2;
     const distancia = suelo ? Math.hypot(pos.x - x0, pos.z - z0) : 0;
     const avance = distancia / (bajo ? 0.88 : velocidad > 5 ? 1.72 : 1.48);
