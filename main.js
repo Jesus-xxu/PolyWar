@@ -1,3 +1,4 @@
+import { beep, disparo } from "./sonido.js";
 import { jugador } from "./jugador.js";
 import { arsenal, crearArma } from "./armas.js";
 import * as T from "three";
@@ -225,20 +226,6 @@ const roles = [
   ],
   ["Francotirador", "M24", 5, 1.34, 0x95dcff, "M11 0H13V24H11ZM0 11H24V13H0Z"],
 ];
-let audio;
-function beep(hz) {
-  if (!window.AudioContext) return;
-  audio ??= new AudioContext();
-  const tone = audio.createOscillator(),
-    gain = audio.createGain();
-  tone.frequency.value = hz;
-  gain.gain.setValueAtTime(0.06, audio.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.13);
-  tone.connect(gain).connect(audio.destination);
-  tone.start();
-  tone.stop(audio.currentTime + 0.14);
-}
-
 const ray = new T.Raycaster();
 let aciertos = 0;
 function disparar(tipo) {
@@ -254,23 +241,7 @@ function disparar(tipo) {
       140,
     );
   }
-  if (!audio) return;
-  const t = audio.currentTime,
-    src = audio.createBufferSource(),
-    gain = audio.createGain();
-  const buffer = audio.createBuffer(
-    1,
-    Math.floor(audio.sampleRate * 0.21),
-    audio.sampleRate,
-  );
-  const samples = buffer.getChannelData(0);
-  for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
-  src.buffer = buffer;
-  src.playbackRate.value = [1, 1.3, 0.86, 0.65, 1.5][tipo];
-  gain.gain.setValueAtTime(0.28, t);
-  gain.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
-  src.connect(gain).connect(audio.destination);
-  src.start();
+  disparo(tipo);
 }
 const armas = arsenal(mesh, roles, $("#kit"), disparar);
 const player = jugador(world, body, camera, armas, canvas);
@@ -310,7 +281,7 @@ select(0);
 let playing = false;
 function resize() {
   camera.aspect = innerWidth / innerHeight;
-  camera.fov = playing ? 74 : 36;
+
   camera.updateProjectionMatrix();
   renderer.setPixelRatio(1);
   renderer.setSize(innerWidth, innerHeight);
@@ -318,6 +289,7 @@ function resize() {
 addEventListener("resize", resize);
 function mode(active) {
   playing = active;
+  camera.fov = active ? 74 : 36;
   $("main").hidden = active;
   $("aside").hidden = soldier.visible = !active;
 
@@ -383,5 +355,5 @@ renderer.setAnimationLoop((time) => {
   }
   renderer.render(scene, camera);
 
-  if (playing) armas.dibujar(renderer, camera.aspect);
+  if (playing) armas.dibujar(renderer, camera);
 });
