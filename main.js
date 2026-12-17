@@ -1,27 +1,20 @@
+import { jugador } from "./jugador.js";
+import { arsenal, crearArma } from "./armas.js";
 import * as T from "three";
 import * as C from "cannon-es";
 
 const $ = (selector) => document.querySelector(selector);
 const canvas = $("canvas");
-const renderer = new T.WebGLRenderer({ canvas, antialias: true });
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = T.PCFSoftShadowMap;
+const renderer = new T.WebGLRenderer({ canvas, antialias: false });
+renderer.shadowMap.enabled = false;
+
 const scene = new T.Scene();
 scene.background = new T.Color(0xb9dbe6);
 scene.fog = new T.FogExp2(0xc3dae1, 0.023);
-const camera = new T.PerspectiveCamera(36, 1, 0.04, 180);
+const camera = new T.PerspectiveCamera(36, 1, 0.04, 250);
 scene.add(new T.HemisphereLight(0xe3f5ff, 0xc7af96, 1.65));
 const sun = new T.DirectionalLight(0xffe4ba, 3);
 sun.position.set(8, 12, 5);
-sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, {
-  left: -16,
-  right: 16,
-  top: 16,
-  bottom: -16,
-});
-sun.shadow.normalBias = 0.012;
 scene.add(sun);
 
 const world = new C.World({ gravity: new C.Vec3(0, -9.81, 0) });
@@ -106,6 +99,39 @@ for (let i = 0; i < 10; i++) {
 }
 
 // Modelo de presentación por piezas, con equipo intercambiable
+
+// Agrupar las piezas fijas del terreno por geometría y material.
+const lotes = new Map();
+for (const obj of scene.children.filter((o) => o.isMesh)) {
+  const clave = obj.geometry.uuid + obj.material.uuid;
+  if (!lotes.has(clave)) lotes.set(clave, []);
+  lotes.get(clave).push(obj);
+}
+for (const grupo of lotes.values()) {
+  if (grupo.length < 3) continue;
+  const lote = new T.InstancedMesh(
+    grupo[0].geometry,
+    grupo[0].material,
+    grupo.length,
+  );
+  grupo.forEach((obj, i) => {
+    obj.updateMatrix();
+    lote.setMatrixAt(i, obj.matrix);
+    scene.remove(obj);
+  });
+  lote.castShadow = lote.receiveShadow = true;
+  scene.add(lote);
+}
+const blancos = [];
+for (const x of [-4, 0, 4]) {
+  const z = x === 0 ? -14 : -11;
+  box(0x433c32, x, 0.68, z, 0.09, 1.36, 0.09);
+  const placa = box(0xf2e4c4, x, 1.65, z, 1.05, 1.32, 0.1);
+  placa.material = placa.material.clone();
+  blancos.push(placa);
+  box(0xca4722, x, 1.65, z + 0.06, 0.51, 0.51, 0.03);
+  box(0x292c2b, x, 1.65, z + 0.08, 0.25, 0.25, 0.03);
+}
 const soldier = new T.Group();
 scene.add(soldier);
 const dark = 0x20282a,
@@ -135,20 +161,50 @@ piece(green, 0, 2, 0, 0.62, 0.19, 0.61);
 piece(green, 0, 2.11, 0, 0.51, 0.09, 0.51);
 piece(dark, 0, 2.03, 0.32, 0.17, 0.16, 0.06);
 const badge = piece(0xd3fc53, 0.46, 1.45, 0.195, 0.19, 0.08, 0.02);
-const rifle = new T.Group();
-soldier.add(rifle);
-rifle.position.set(0, 1.1, 0.58);
-rifle.rotation.z = 0.14;
-const gun = (...args) => mesh(rifle, ...args);
-gun(dark, 0, 0, 0, 1.22, 0.17, 0.17);
-gun(0x101618, -0.77, 0, 0, 0.46, 0.08, 0.08);
-gun(dark, -1, 0, 0, 0.16, 0.115, 0.115);
-gun(0x404741, 0.65, 0, 0, 0.32, 0.22, 0.19);
-gun(dark, 0.06, -0.19, 0, 0.17, 0.29, 0.13).rotation.z = -0.16;
-for (let i = 0; i < 7; i++)
-  gun(0x49504b, -0.55 + i * 0.06, 0, 0, 0.03, 0.19, 0.18);
-const scope = gun(dark, 0, 0.15, 0, 0.19, 0.14, 0.13);
 
+for (const s of [-1, 1]) {
+  piece(0x393e30, s * 0.265, 1.505, 0.331, 0.097, 0.246, 0.038);
+  piece(0x867558, s * 0.265, 1.455, 0.355, 0.114, 0.048, 0.024);
+  piece(dark, s * 0.236, 0.705, 0.015, 0.32, 0.064, 0.39);
+  piece(0x75714e, s * 0.405, 1.405, 0.165, 0.137, 0.105, 0.042);
+  for (let i = 0; i < 5; i++) {
+    piece(
+      0x464831,
+      s * (0.155 + 0.047 * (i % 3)),
+      0.31 + i * 0.101,
+      0.183,
+      0.096,
+      0.051,
+      0.012,
+    );
+    piece(0x403e31, s * 0.203, 1.17 + i * 0.036, 0.407, 0.155, 0.011, 0.019);
+  }
+}
+piece(0x414934, 0, 1.32, -0.33, 0.688, 0.75, 0.34);
+piece(dark, -0.29, 1.83, -0.38, 0.018, 0.56, 0.018);
+piece(0x30362e, 0, 1.965, 0.301, 0.665, 0.035, 0.133);
+for (let i = 0; i < 4; i++)
+  piece(0x434b44, 0, 1.67 + i * 0.031, 0.227, 0.214, 0.014, 0.025);
+for (const lado of [-1, 1]) {
+  piece(dark, lado * 0.301, 1.994, 0.046, 0.045, 0.086, 0.41);
+  piece(0x81846a, lado * 0.324, 2, 0.102, 0.019, 0.042, 0.122);
+  piece(0x424730, lado * 0.352, 1.345, -0.34, 0.12, 0.37, 0.29);
+  piece(0x9b8d67, lado * 0.468, 1.31, 0.009, 0.285, 0.057, 0.378);
+  piece(0x3b4036, lado * 0.42, 1.099, 0.362, 0.254, 0.241, 0.079);
+  piece(0x70694b, lado * 0.37, 1.19, 0.539, 0.17, 0.042, 0.123);
+}
+piece(0x232c2f, 0, 2.055, 0.344, 0.114, 0.075, 0.066);
+piece(0x65736a, 0, 2.055, 0.383, 0.075, 0.038, 0.016);
+piece(0x22292c, 0, 1.8, 0.312, 0.038, 0.049, 0.019);
+const previews = Array.from({ length: 4 }, (_, i) => {
+  const { arma } = crearArma(i, mesh);
+  soldier.add(arma);
+  arma.position.set(0.035, 1.125, 0.615);
+  arma.rotation.set(0, Math.PI / 2, 0.14, "ZXY");
+  arma.scale.setScalar(1.52);
+  return arma;
+});
+let elegido = 0;
 const roles = [
   [
     "Asalto",
@@ -182,6 +238,42 @@ function beep(hz) {
   tone.start();
   tone.stop(audio.currentTime + 0.14);
 }
+
+const ray = new T.Raycaster();
+let aciertos = 0;
+function disparar(tipo) {
+  camera.updateMatrixWorld();
+  ray.setFromCamera({ x: 0, y: 0 }, camera);
+  const hit = ray.intersectObjects(blancos, false)[0];
+  if (hit) {
+    $("#score").textContent = "IMPACTOS " + ++aciertos;
+    hit.object.material.color.setHex(0xd3fc53);
+    clearTimeout(hit.object.userData.timer);
+    hit.object.userData.timer = setTimeout(
+      () => hit.object.material.color.setHex(0xf2e4c4),
+      140,
+    );
+  }
+  if (!audio) return;
+  const t = audio.currentTime,
+    src = audio.createBufferSource(),
+    gain = audio.createGain();
+  const buffer = audio.createBuffer(
+    1,
+    Math.floor(audio.sampleRate * 0.21),
+    audio.sampleRate,
+  );
+  const samples = buffer.getChannelData(0);
+  for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+  src.buffer = buffer;
+  src.playbackRate.value = [1, 1.3, 0.86, 0.65, 1.5][tipo];
+  gain.gain.setValueAtTime(0.28, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+  src.connect(gain).connect(audio.destination);
+  src.start();
+}
+const armas = arsenal(mesh, roles, $("#kit"), disparar);
+const player = jugador(world, body, camera, armas, canvas);
 function select(index) {
   const [name, weapon, ammo, length, color] = roles[index];
   buttons.forEach((button, i) =>
@@ -190,10 +282,9 @@ function select(index) {
   if (!materials.has(color))
     materials.set(color, new T.MeshStandardMaterial({ color }));
   badge.material = materials.get(color);
-  rifle.scale.x = length;
-  scope.scale.x = index === 3 ? 0.45 : 0.19;
-  $("#kit").textContent =
-    name + " · " + weapon + "   " + ammo + " / " + ammo * 4;
+
+  elegido = index;
+  previews.forEach((m, i) => (m.visible = i === index));
 }
 const buttons = roles.map(([name, weapon, , , , path], i) => {
   const button = document.createElement("button");
@@ -216,94 +307,81 @@ const buttons = roles.map(([name, weapon, , , , path], i) => {
 });
 select(0);
 
-const keys = new Set();
-let playing = false,
-  yaw = 0,
-  pitch = 0;
+let playing = false;
 function resize() {
   camera.aspect = innerWidth / innerHeight;
   camera.fov = playing ? 74 : 36;
   camera.updateProjectionMatrix();
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  renderer.setPixelRatio(1);
   renderer.setSize(innerWidth, innerHeight);
 }
 addEventListener("resize", resize);
 function mode(active) {
-  keys.clear();
   playing = active;
   $("main").hidden = active;
   $("aside").hidden = soldier.visible = !active;
-  yaw = pitch = 0;
-  body.position.set(0, 0.41, 3);
-  body.velocity.setZero();
-  if (!active && document.pointerLockElement) document.exitPointerLock();
+
+  player.reiniciar(active);
+  if (active) {
+    armas.iniciar(elegido);
+    aciertos = 0;
+    $("#score").textContent = "IMPACTOS 0";
+  }
+  if (!active && player.controls.isLocked) player.controls.unlock();
   resize();
 }
 const deploy = $("#deploy");
 deploy.disabled = false;
 deploy.textContent = "DESPLEGAR     →";
-function capture() {
-  canvas.requestPointerLock?.()?.catch(() => {});
-}
+const { controls } = player;
+controls.addEventListener("lock", () => mode(true));
+controls.addEventListener("unlock", () => mode(false));
+document.addEventListener("pointerlockerror", () => {
+  deploy.textContent = "Permite capturar el ratón y reintenta";
+});
 deploy.onclick = () => {
-  mode(true);
-  capture();
+  if (!canvas.requestPointerLock) {
+    deploy.textContent = "Navegador sin bloqueo de puntero";
+    return;
+  }
+  controls.lock();
   beep(880);
 };
-canvas.onclick = capture;
-document.addEventListener("pointerlockchange", () => {
-  if (!document.pointerLockElement && playing) mode(false);
+canvas.oncontextmenu = (e) => e.preventDefault();
+canvas.onmousedown = (e) => {
+  if (playing) armas.raton(e.button, true);
+};
+addEventListener("mouseup", (e) => {
+  if (playing) armas.raton(e.button, false);
 });
 addEventListener("keydown", (e) => {
   if (e.code === "Escape") mode(false);
-  else if (playing) keys.add(e.code);
-  else if (!e.repeat && /^[1-4]$/.test(e.key))
+  if (!playing && !e.repeat && /^[1-4]$/.test(e.key))
     buttons[Number(e.key) - 1].click();
 });
-addEventListener("keyup", (e) => keys.delete(e.code));
-addEventListener("blur", () => keys.clear());
-addEventListener("mousemove", (e) => {
-  if (playing && (document.pointerLockElement === canvas || e.buttons === 1)) {
-    yaw -= e.movementX * 0.002;
-    pitch -= e.movementY * 0.002;
-  }
-});
-const axis = (a, b) => Number(keys.has(a)) - Number(keys.has(b));
-const direction = new T.Vector3();
 function update(dt) {
-  yaw += axis("ArrowLeft", "ArrowRight") * dt * 2;
-  pitch = T.MathUtils.clamp(
-    pitch + axis("ArrowUp", "ArrowDown") * dt * 2,
-    -1.45,
-    1.45,
-  );
-  const move = direction.set(axis("KeyD", "KeyA"), 0, axis("KeyS", "KeyW"));
-  move.normalize().applyAxisAngle(camera.up, yaw).multiplyScalar(5);
-  body.velocity.x = move.x;
-  body.velocity.z = move.z;
-  world.step(1 / 60, dt, 5);
-  const pos = body.position;
-  pos.x = T.MathUtils.clamp(pos.x, -6.5, 6.5);
-  pos.z = T.MathUtils.clamp(pos.z, -8, 10);
-  camera.position.set(pos.x, pos.y + 1.28, pos.z);
-  camera.rotation.set(pitch, yaw, 0, "YXZ");
+  const yaw = player.mover(dt);
   const bearing = ((Math.round((-yaw * 180) / Math.PI) % 360) + 360) % 360;
-  $("#heading").textContent =
+  const heading =
     ["N", "NE", "E", "SE", "S", "SO", "O", "NO"][Math.round(bearing / 45) % 8] +
     " " +
     String(bearing).padStart(3, "0") +
     "°";
+  if ($("#heading").textContent !== heading)
+    $("#heading").textContent = heading;
 }
 mode(false);
 const clock = new T.Clock();
 renderer.setAnimationLoop((time) => {
-  const dt = Math.min(clock.getDelta(), 0.08);
+  const dt = Math.min(clock.getDelta(), 0.15);
   if (playing) update(dt);
   else {
     camera.position.set(0, 1.44, 4.4);
     camera.lookAt(0, 1.09, 0);
-    soldier.position.x = Math.min(1.22, camera.aspect * 0.59);
+    soldier.position.x = Math.min(1.22, camera.aspect * 0.68);
     soldier.rotation.y = -0.37 + 0.07 * Math.sin(time * 0.001);
   }
   renderer.render(scene, camera);
+
+  if (playing) armas.dibujar(renderer, camera.aspect);
 });

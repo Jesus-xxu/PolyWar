@@ -8,6 +8,7 @@
       {
         "imports": {
           "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
           "cannon-es": "https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js"
         }
       }
@@ -151,7 +152,7 @@
       }
       aside footer {
         position: absolute;
-        bottom: 6%;
+        bottom: max(10%, 62px);
         left: 5%;
         right: 5%;
         font: 900 22px Arial;
@@ -173,6 +174,28 @@
           font-size: 15px;
         }
       }
+      aside.scope {
+        background:
+          radial-gradient(circle, transparent 37vmin, #04070af5 38vmin),
+          linear-gradient(
+            transparent calc(50% - 1px),
+            #111 50%,
+            transparent calc(50% + 1px)
+          ),
+          linear-gradient(
+            90deg,
+            transparent calc(50% - 1px),
+            #111 50%,
+            transparent calc(50% + 1px)
+          );
+      }
+      aside.scope:after {
+        color: #ff5533;
+        font-size: 14px;
+      }
+      aside.ads:after {
+        display: none;
+      }
     </style>
   </head>
   <body>
@@ -191,7 +214,12 @@
     </main>
     <aside hidden>
       <div>┊ ┊ ┊ ┊ &nbsp; <span id="heading"></span> &nbsp; ┊ ┊ ┊ ┊</div>
-      <p>WASD · MOVER &nbsp; RATÓN / FLECHAS · MIRAR &nbsp; ESC · MENÚ</p>
+      <div id="score"></div>
+      <p style="font-size: 11px; bottom: 1%; padding: 0 5%">
+        WASD · Mover　 Shift · Correr　 Espacio · Saltar　 Ctrl · Agacharse　
+        Q/E · Inclinarse　 1/2 · Armas　 R · Recargar　 Clic izq./der. ·
+        Disparar/Apuntar　 Esc · Clase
+      </p>
       <footer>
         <div><span>✚</span> 100</div>
         <div id="kit"></div>
