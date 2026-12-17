@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>PolyWar | Despliegue</title>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "cannon-es": "https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js"
+        }
+      }
+    </script>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --lime: #d3fc53;
+      }
+      body {
+        margin: 0;
+        background: #10202a;
+        color: white;
+        font: bold 12px monospace;
+        letter-spacing: 1px;
+      }
+      canvas,
+      main,
+      aside {
+        position: fixed;
+        inset: 0;
+      }
+      main {
+        overflow: auto;
+        background:
+          linear-gradient(90deg, #07141dfc, #091821dc 26%, transparent 68%),
+          linear-gradient(transparent 70%, #06131edb);
+        padding: 5vh 6vw;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 24px;
+      }
+      [hidden] {
+        display: none;
+      }
+      header,
+      footer,
+      button {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      header {
+        font: italic 1000 30px Arial;
+        letter-spacing: -2px;
+        justify-content: start;
+      }
+      header:before {
+        content: "";
+        background: var(--lime);
+        transform: skew(-20deg);
+        width: 9px;
+        height: 24px;
+        box-shadow: 12px 0 var(--lime);
+        margin-right: 19px;
+      }
+      span,
+      small {
+        color: var(--lime);
+      }
+      section {
+        width: min(385px, 100%);
+      }
+      h1 {
+        font: 900 clamp(32px, 5vh, 49px) Arial;
+        letter-spacing: -2px;
+        margin: 6px 0 20px;
+      }
+      button {
+        color: white;
+        width: 100%;
+        padding: 0 18px;
+        height: clamp(52px, 8vh, 76px);
+        background: #122532db;
+        border: 1px solid #ffffff33;
+        cursor: pointer;
+        margin: 7px 0;
+        font: bold 18px Arial;
+        text-align: left;
+        gap: 16px;
+      }
+      button:hover {
+        border-color: white;
+      }
+      button[aria-pressed="true"] {
+        color: var(--lime);
+        background: #394936de;
+        border-color: var(--lime);
+        box-shadow: inset 4px 0 var(--lime);
+      }
+      svg {
+        width: 30px;
+        fill: currentColor;
+      }
+      b {
+        flex: 1;
+      }
+      em {
+        display: block;
+        font: 12px monospace;
+        color: #cfdbdf;
+        margin-top: 4px;
+      }
+      i {
+        font: 13px monospace;
+        opacity: 0.75;
+      }
+      #deploy {
+        background: var(--lime);
+        color: #122023;
+        margin-top: 20px;
+        letter-spacing: 1px;
+      }
+      #deploy:hover {
+        background: white;
+      }
+      #deploy:disabled {
+        opacity: 0.55;
+      }
+      footer,
+      small {
+        font-size: 12px;
+        letter-spacing: 2px;
+      }
+      aside {
+        pointer-events: none;
+        text-shadow: 0 1px 5px black;
+        text-align: center;
+        padding: 4vh;
+      }
+      aside:after {
+        content: "+";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font: 24px Arial;
+      }
+      aside footer {
+        position: absolute;
+        bottom: 6%;
+        left: 5%;
+        right: 5%;
+        font: 900 22px Arial;
+      }
+      p {
+        position: absolute;
+        bottom: 13%;
+        left: 0;
+        right: 0;
+      }
+      @media (max-width: 700px) {
+        main {
+          background: #07141d91;
+        }
+        footer {
+          font-size: 10px;
+        }
+        aside footer {
+          font-size: 15px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas></canvas>
+    <main>
+      <header>POLY<span>WAR</span></header>
+      <section>
+        <small>01 / SELECCIÓN DE CLASE</small>
+        <h1>DESPLIEGUE</h1>
+        <div id="roles"></div>
+        <button id="deploy" disabled>INICIANDO…</button>
+      </section>
+      <footer>
+        SECTOR 07 &nbsp; / &nbsp; SIERRA NORTE <span>◆ &nbsp; BASE ALFA</span>
+      </footer>
+    </main>
+    <aside hidden>
+      <div>┊ ┊ ┊ ┊ &nbsp; <span id="heading"></span> &nbsp; ┊ ┊ ┊ ┊</div>
+      <p>WASD · MOVER &nbsp; RATÓN / FLECHAS · MIRAR &nbsp; ESC · MENÚ</p>
+      <footer>
+        <div><span>✚</span> 100</div>
+        <div id="kit"></div>
+      </footer>
+    </aside>
+    <script type="module">
+      import("./main.js").catch((error) => {
+        console.error(error);
+        document.querySelector("#deploy").textContent =
+          "Comprueba la conexión y WebGL 2";
+      });
+    </script>
+  </body>
+</html>
