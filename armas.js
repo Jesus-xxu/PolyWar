@@ -1,3 +1,5 @@
+import { agrupar, grupo } from "./graficos.js";
+import { roles, armas, capacidad, estadisticas, secundaria } from "./equipo.js";
 import { mecanismo } from "./sonido.js";
 import * as T from "three";
 
@@ -9,7 +11,17 @@ export function crearArma(tipo, mesh) {
     gris = 0x596063;
   const acabado = [metal, negro, 0xac8959, 0x575e42, metal][tipo];
   const largo = [0.49, 0.31, 0.46, 0.68, 0.17][tipo];
-  const pieza = (...args) => mesh(arma, ...args);
+  let padre = arma;
+  const pieza = (...args) => mesh(padre, ...args);
+  const miras = [],
+    bocas = [],
+    empunaduras = [];
+  const apoyoZ = tipo === 1 ? -0.179 : -0.24;
+  function opcion(lista) {
+    padre = grupo(arma);
+    lista.push(padre);
+    padre.visible = lista.length === 1;
+  }
   const tubo = (color, y, z, r, len) => {
     const p = pieza(
       color,
@@ -42,61 +54,99 @@ export function crearArma(tipo, mesh) {
     pieza(acabado, 0, -0.018, 0.31, 0.066, 0.103, 0.17);
     pieza(negro, 0, -0.027, 0.397, 0.074, 0.132, 0.023);
     tubo(metal, 0, -largo / 2, 0.017, largo);
-    tubo(negro, 0, -largo, 0.024, 0.074);
+    for (const s of [-1, 1]) {
+      pieza(gris, s * 0.034, 0.004, 0.052, 0.004, 0.009, 0.014);
+      pieza(negro, s * 0.035, -0.016, 0.008, 0.009, 0.013, 0.034);
+      pieza(metal, s * 0.026, -0.025, 0.296, 0.015, 0.039, 0.106).rotation.x =
+        0.19;
+    }
+    pieza(gris, 0, -0.008, 0.352, 0.069, 0.008, 0.068);
+    pieza(negro, 0, 0.034, 0.296, 0.063, 0.014, 0.118);
     const guard = largo * (tipo === 3 ? 0.48 : 0.77);
     pieza(acabado, 0, 0, -guard / 2, 0.075, 0.082, guard);
     for (let i = 0; i < guard / 0.019; i++) {
       pieza(negro, 0, 0.044, -i * 0.019, 0.056, 0.012, 0.012);
       pieza(negro, -0.038, 0, -i * 0.019, 0.003, 0.017, 0.012);
     }
-    pieza(metal, 0, 0.05, 0.01, 0.055, 0.025, 0.16);
-    if (tipo === 3) {
-      tubo(negro, 0.092, 0, 0.031, 0.28);
-      for (const z of [-0.14, 0.13]) tubo(metal, 0.092, z, 0.044, 0.078);
-      tubo(0x23546a, 0.092, 0.17, 0.036, 0.004);
-      pieza(negro, 0, 0.128, 0, 0.04, 0.042, 0.04);
-    } else {
-      for (const s of [-1, 1])
-        pieza(metal, s * 0.034, 0.092, 0.026, 0.009, 0.071, 0.045);
-      pieza(metal, 0, 0.128, 0.026, 0.077, 0.009, 0.045);
-      const punto = pieza(0xff3010, 0, 0.092, 0.026, 0.004, 0.004, 0.003);
-      punto.name = "punto";
-      punto.material = new T.MeshBasicMaterial({ color: 0xff3010 });
-      const cristal = pieza(0x66ceec, 0, 0.092, 0.022, 0.059, 0.062, 0.001);
-      cristal.material = new T.MeshBasicMaterial({
-        color: 0x66ceec,
-        transparent: true,
-        opacity: 0.13,
-        depthWrite: false,
-      });
+
+    opcion(miras);
+    for (const lado of [-1, 1])
+      pieza(negro, lado * 0.016, 0.073, 0.089, 0.012, 0.046, 0.019);
+    pieza(metal, 0, 0.064, -guard + 0.014, 0.012, 0.041, 0.017);
+    pieza(0xffae59, 0, 0.084, -guard + 0.014, 0.006, 0.007, 0.012);
+    opcion(miras);
+    pieza(metal, 0, 0.053, 0.01, 0.055, 0.023, 0.109);
+    for (const lado of [-1, 1])
+      pieza(metal, lado * 0.034, 0.092, 0.026, 0.009, 0.071, 0.045);
+    pieza(metal, 0, 0.128, 0.026, 0.077, 0.009, 0.045);
+    const cristal = pieza(0x66ceec, 0, 0.092, 0.022, 0.059, 0.062, 0.001);
+    cristal.material = new T.MeshBasicMaterial({
+      color: 0x66ceec,
+      transparent: true,
+      opacity: 0.13,
+      depthWrite: false,
+    });
+    opcion(miras);
+    pieza(negro, 0, 0.061, 0.015, 0.041, 0.031, 0.074);
+    pieza(
+      negro,
+      0,
+      0.092,
+      0.027,
+      1,
+      1,
+      1,
+      new T.TorusGeometry(0.032, 0.006, 5, 20),
+    );
+    pieza(gris, 0.035, 0.101, 0.02, 0.013, 0.018, 0.02);
+    opcion(miras);
+    for (const z of [-0.082, 0.08])
+      pieza(negro, 0, 0.064, z, 0.046, 0.038, 0.024);
+    tubo(negro, 0.092, 0, 0.031, 0.28);
+    for (const z of [-0.14, 0.13]) tubo(metal, 0.092, z, 0.044, 0.078);
+    tubo(0x23546a, 0.092, 0.17, 0.036, 0.004);
+    pieza(negro, 0, 0.128, 0, 0.04, 0.042, 0.04);
+    pieza(gris, -0.036, 0.092, 0.005, 0.025, 0.034, 0.034);
+    opcion(bocas);
+    tubo(negro, 0, -largo, 0.021, 0.065);
+    opcion(bocas);
+    tubo(negro, 0, -largo - 0.079, 0.033, 0.193);
+    for (const d of [0, 0.013, 0.147, 0.16])
+      tubo(metal, 0, -largo - d, 0.035, 0.009);
+    opcion(bocas);
+    tubo(gris, 0, -largo - 0.028, 0.026, 0.102);
+    for (const d of [0, 0.026, 0.052])
+      pieza(negro, 0, 0, -largo - d, 0.055, 0.025, 0.014);
+    opcion(empunaduras);
+    opcion(empunaduras);
+    pieza(metal, 0, -0.049, apoyoZ, 0.048, 0.028, 0.084);
+    pieza(negro, 0, -0.117, apoyoZ, 0.036, 0.142, 0.044);
+    for (let i = 0; i < 6; i++)
+      pieza(gris, 0, -0.082 - i * 0.017, apoyoZ, 0.038, 0.005, 0.046);
+    opcion(empunaduras);
+    pieza(negro, 0, -0.051, apoyoZ, 0.05, 0.028, 0.134);
+    pieza(metal, 0, -0.085, apoyoZ, 0.045, 0.045, 0.124).rotation.x = 0.56;
+    pieza(negro, 0, -0.09, apoyoZ + 0.041, 0.047, 0.068, 0.036);
+    for (const opcion of [...miras, ...bocas, ...empunaduras]) agrupar(opcion);
+    padre = arma;
+  }
+  function configurar(config) {
+    for (const [lista, seleccion] of [
+      [miras, config.mira],
+      [bocas, config.boca],
+      [empunaduras, config.agarre],
+    ]) {
+      lista.forEach((g, i) => (g.visible = i === seleccion));
     }
   }
   if (tipo === 0) {
     tubo(gris, 0, -0.425, 0.021, 0.018);
-    pieza(negro, 0, 0.044, -0.394, 0.016, 0.088, 0.031);
   } else if (tipo === 1) {
     tubo(gris, 0.033, -0.197, 0.013, 0.152);
   } else if (tipo === 2) {
     pieza(acabado, 0, 0.027, 0.298, 0.072, 0.041, 0.146);
   }
-  // Dibujar los dientes del raíl y las ranuras en lotes.
-  for (const material of new Set(arma.children.map((p) => p.material))) {
-    const partes = arma.children.filter(
-      (p) => p.material === material && p.geometry.type === "BoxGeometry",
-    );
-    if (partes.length < 4) continue;
-    const lote = new T.InstancedMesh(
-      partes[0].geometry,
-      material,
-      partes.length,
-    );
-    partes.forEach((p, i) => {
-      p.updateMatrix();
-      lote.setMatrixAt(i, p.matrix);
-      arma.remove(p);
-    });
-    arma.add(lote);
-  }
+  agrupar(arma);
   const flash = pieza(0xffcf60, 0, 0, -largo - 0.075, 0.07, 0.07, 0.15);
   flash.material = new T.MeshBasicMaterial({ color: 0xffce62 });
   flash.visible = false;
@@ -176,7 +226,8 @@ export function crearArma(tipo, mesh) {
     alto,
     palanca,
     origen,
-    punto: arma.getObjectByName("punto"),
+    configurar,
+    apoyoZ,
   };
 }
 
@@ -205,6 +256,7 @@ function guante(mesh, lado) {
   } else {
     parte(cuero, -0.037, -0.023, 0.051, 0.078, 0.075, 0.047);
   }
+  agrupar(g);
   return g;
 }
 
@@ -234,10 +286,8 @@ function brazo(mesh, escena, lado) {
 
 // Reutilizar casquillos en el espacio de la cámara, con velocidad y giro propios.
 function eyeccion(escena) {
-  const laton = new T.MeshStandardMaterial({
+  const laton = new T.MeshLambertMaterial({
     color: 0xe1ab4e,
-    metalness: 0.57,
-    roughness: 0.29,
   });
   const vaina = new T.CylinderGeometry(0.006, 0.007, 0.036, 8);
   const borde = new T.CylinderGeometry(0.0076, 0.0076, 0.003, 8);
@@ -341,7 +391,7 @@ function animarRecarga(m, t, tipo) {
   izquierda.position.copy(ruta);
   const sujeta = smoothstep(t, 0.02, 0.16) - alcanzar;
   izquierda.rotation.set(
-    lerp(tipo === 4 ? -1.65 : 0, cargador.rotation.x - 1.31, sujeta),
+    lerp(tipo === 4 ? -1.65 : m.angulo, cargador.rotation.x - 1.31, sujeta),
     0,
     cargador.rotation.z,
     "ZXY",
@@ -360,7 +410,7 @@ const etapas = [
 const cadencia = [0.095, 0.077, 0.115, 0.95, 0.18];
 const duraciones = [2.15, 2.04, 2.22, 2.58, 1.72];
 
-export function arsenal(mesh, roles, hud, impacto) {
+export function arsenal(mesh, hud, impacto) {
   const escena = new T.Scene(),
     cam = new T.PerspectiveCamera(61, 1, 0.01, 4);
   const luz = new T.DirectionalLight(0xffebce, 2.3);
@@ -375,7 +425,11 @@ export function arsenal(mesh, roles, hud, impacto) {
     derecho = brazo(mesh, escena, 1);
   const vainas = eyeccion(escena),
     panel = hud.closest("aside");
-  let clase,
+  const estado = {};
+  let equipo,
+    config,
+    stats,
+    clase,
     slot,
     municion,
     espera,
@@ -390,7 +444,7 @@ export function arsenal(mesh, roles, hud, impacto) {
   function info() {
     const a = municion[slot];
     hud.textContent =
-      roles[clase][0] +
+      roles[clase] +
       " · " +
       a.nombre +
       "  " +
@@ -398,6 +452,22 @@ export function arsenal(mesh, roles, hud, impacto) {
   }
   function cambiar(n) {
     slot = n;
+    config = slot === 4 ? secundaria : equipo;
+    stats = estadisticas(config);
+    const m = modelos[slot];
+    m.configurar(config);
+    if (slot !== 4)
+      m.apoyo.set(0, [-0.054, -0.115, -0.091][config.agarre], m.apoyoZ);
+    m.angulo = [0, -1.48, -0.57][config.agarre];
+    Object.assign(estado, {
+      slot,
+      config,
+      ads: 0,
+      retroceso: 0,
+      recarga: 0,
+      disparando: false,
+    });
+
     recarga = retroceso = ads = swayX = swayY = 0;
     disparo = pulso = apunta = false;
     modelos.forEach((m, i) => {
@@ -407,22 +477,22 @@ export function arsenal(mesh, roles, hud, impacto) {
     panel.classList.remove("ads", "scope");
     info();
   }
-  function iniciar(i) {
+  function iniciar(i, seleccion) {
     clase = i;
+    equipo = seleccion;
     espera = 0;
     vainas.limpiar();
-    municion = roles.map(([, nombre, max]) => ({
+    municion = armas.map((nombre, id) => ({
       nombre,
-      max,
-      n: max,
-      reserva: max * 4,
+      max: capacidad[id],
+      n: capacidad[id],
+      reserva: capacidad[id] * 4,
     }));
-    municion.push({ nombre: "P9", max: 15, n: 15, reserva: 60 });
-    cambiar(i);
+    cambiar(equipo.tipo);
   }
   function tecla(code) {
     if (code === "Digit1" || code === "Digit2")
-      cambiar(code === "Digit1" ? clase : 4);
+      cambiar(code === "Digit1" ? equipo.tipo : 4);
     const a = municion[slot];
     if (code === "KeyR" && !recarga && a.n < a.max && a.reserva) {
       recarga = duraciones[slot];
@@ -462,19 +532,24 @@ export function arsenal(mesh, roles, hud, impacto) {
       a.n--;
       espera = cadencia[slot];
       retroceso = 1;
-      impacto(slot);
+      impacto(slot, config.boca === 1);
       info();
     }
     pulso = false;
-    m.flash.visible = retroceso > 0.69;
+    m.flash.visible = retroceso > 0.69 && config.boca !== 1;
     const apuntando = apunta && !recarga;
     ads = damp(ads, apuntando ? 1 : 0, 25, dt);
     if (apuntando && ads > 0.992) ads = 1;
     if (!apuntando && ads < 0.008) ads = 0;
-    const visor = ads > 0.8 && slot === 3;
+    const visor = ads > 0.8 && config.mira === 3;
     panel.classList.toggle("scope", visor);
-    panel.classList.toggle("ads", ads === 1 && slot < 3);
-    if (m.punto) m.punto.visible = ads !== 1;
+    panel.classList.toggle(
+      "ads",
+      ads === 1 && (config.mira === 1 || config.mira === 2),
+    );
+    panel.classList.toggle("dot", config.mira === 2);
+    panel.classList.toggle("iron", ads === 1 && config.mira === 0);
+    panel.classList.toggle("loading", recarga > 0);
     m.arma.visible = !visor;
 
     const inv = 1 / Math.max(0.001, dt);
@@ -485,24 +560,44 @@ export function arsenal(mesh, roles, hud, impacto) {
     const x = 0.015 * Math.sin(fase) * marcha + 0.005 * swayX;
     const y = 0.011 * Math.cos(fase * 2) * marcha - 0.004 * swayY;
     // Con ADS completo, el centro del cristal local (0, altura) está en el eje -Z.
-    // El retroceso axial conserva esa alineación incluso al inclinar la cabeza.
-    const altura = slot === 4 ? 0.05 : 0.092;
+    // El balanceo al apuntar pivota alrededor de la mira.
+    const altura = slot === 4 ? 0.05 : config.mira === 0 ? 0.09 : 0.092;
+    const patada = (retroceso * stats.retroceso) / 58;
+    const pulsoManos = (100 - stats.estabilidad) / 40;
+    Object.assign(estado, {
+      ads,
+      recarga: t,
+      retroceso: patada,
+      disparando: m.flash.visible,
+      estabilidad: stats.estabilidad,
+    });
     m.arma.position.set(
       (0.169 + x) * libre + 0.139 * carga,
       (-0.153 + y) * libre - altura * ads + 0.035 * carga,
-      -0.494 - 0.106 * carga + 0.031 * retroceso,
+      -0.494 - 0.106 * carga + 0.034 * patada,
     );
     m.arma.rotation.set(
-      (0.055 + 0.046 * retroceso - 0.007 * swayY) * libre + 0.1 * carga,
+      (0.055 + 0.071 * patada - 0.007 * swayY) * libre + 0.1 * carga,
       (0.222 - 0.009 * swayX) * libre + 0.76 * carga,
-      (0.014 * Math.sin(fase) * marcha + 0.009 * swayX) * libre - 0.63 * carga,
+      (0.014 * Math.sin(fase) * marcha + 0.009 * swayX + 0.019 * patada) *
+        libre -
+        0.63 * carga,
       "YXZ",
     );
     animarRecarga(m, t, slot);
+    if (!recarga) {
+      m.palanca.position.z += retroceso * 0.028;
+
+      m.derecha.rotation.x = -Math.PI / 2 - 0.16 + 0.067 * patada;
+      const giro = ads * 0.012 * pulsoManos * marcha * Math.sin(fase);
+      m.arma.rotation.z += giro;
+      m.arma.position.x += altura * Math.sin(giro);
+      m.arma.position.y += altura * (1 - Math.cos(giro));
+    }
     izquierdo(m.izquierda, !visor);
     derecho(m.derecha, !visor);
-    if (tiro) vainas.expulsar(m.arma, slot);
-    return apuntando ? (slot === 3 ? 7.5 : 52) : 74;
+    if (tiro && !visor) vainas.expulsar(m.arma, slot);
+    return apuntando ? stats.fov : 74;
   }
   const lente = panel.querySelector("#optic");
   let fovAnterior = 0;
@@ -516,12 +611,25 @@ export function arsenal(mesh, roles, hud, impacto) {
         [-radio, -radio, 2 * radio, 2 * radio].join(" "),
       );
     }
-    cam.aspect = camera.aspect;
-    cam.updateProjectionMatrix();
+    if (panel.classList.contains("scope")) return;
+    if (cam.aspect !== camera.aspect) {
+      cam.aspect = camera.aspect;
+      cam.updateProjectionMatrix();
+    }
     renderer.autoClear = false;
     renderer.clearDepth();
     renderer.render(escena, cam);
     renderer.autoClear = true;
   }
-  return { iniciar, tecla, raton, actualizar, dibujar };
+  return {
+    iniciar,
+    tecla,
+    raton,
+    actualizar,
+    dibujar,
+    estado,
+    get apuntando() {
+      return apunta && !recarga;
+    },
+  };
 }

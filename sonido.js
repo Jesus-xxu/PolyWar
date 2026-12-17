@@ -16,7 +16,7 @@ export function beep(hz) {
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
   }
   if (ctx.state === "suspended") ctx.resume();
-  tono(ctx.currentTime, hz, hz, 0.11, 0.055);
+  tono(ctx.currentTime, hz * 0.58, hz * 0.39, 0.09, 0.038);
 }
 
 function envolvente(t, duracion, nivel) {
@@ -46,44 +46,73 @@ function banda(t, hz, duracion, nivel, q = 0.72) {
   src.connect(filtro).connect(envolvente(t, duracion, nivel));
   src.start(t, Math.random() * 0.4, duracion);
 }
-function metal(t, hz, nivel) {
-  banda(t, 3800, 0.044, nivel);
-  tono(t, hz, hz * 0.94, 0.077, nivel * 0.31);
-  tono(t + 0.009, hz * 1.67, hz * 1.63, 0.095, nivel * 0.14);
-}
 
-// Ataque grave, frecuencia del estallido, cola, cerrojo y retardo del mecanismo.
+function golpe(t, frecuencia, duracion, nivel) {
+  const o = ctx.createOscillator();
+  o.frequency.setValueAtTime(frecuencia, t);
+  o.frequency.exponentialRampToValueAtTime(49, t + 0.032);
+  o.frequency.exponentialRampToValueAtTime(32, t + duracion);
+  o.connect(envolvente(t, duracion, nivel));
+  o.start(t);
+  o.stop(t + duracion);
+}
+function estallido(t, corte, cola, nivel) {
+  const src = ctx.createBufferSource(),
+    f = ctx.createBiquadFilter();
+  src.buffer = ruido;
+  f.type = "lowpass";
+  f.Q.value = 0.65;
+  f.frequency.setValueAtTime(corte, t);
+  f.frequency.exponentialRampToValueAtTime(160, t + cola * 0.67);
+  src.connect(f).connect(envolvente(t, cola, nivel));
+  src.start(t, Math.random() * 0.38, cola);
+}
+function metal(t, hz, nivel) {
+  banda(t, hz * 1.6, 0.041, nivel, 0.97);
+  banda(t + 0.012, hz * 0.71, 0.072, nivel * 0.76, 3);
+  tono(t, hz, hz * 0.88, 0.046, nivel * 0.14);
+  tono(t + 0.007, hz * 1.41, hz * 1.32, 0.059, nivel * 0.07);
+}
+// Impulso, corte inicial, cola y retardo del mecanismo de cada modelo.
 const perfiles = [
-  [176, 3150, 0.26, 1610, 0.062],
-  [215, 4300, 0.17, 2140, 0.046],
-  [145, 2480, 0.32, 1360, 0.079],
-  [115, 1950, 0.49, 1020, 0.27],
-  [239, 3650, 0.2, 2450, 0.053],
+  [134, 2400, 0.22, 0.061],
+  [151, 2010, 0.16, 0.05],
+  [116, 1860, 0.275, 0.076],
+  [100, 1610, 0.38, 0.29],
+  [159, 2780, 0.175, 0.061],
 ];
-export function disparo(tipo) {
+export function disparo(tipo, silenciado = false) {
   if (!ctx) return;
-  const [grave, agudo, cola, cerrojo, retardo] = perfiles[tipo];
-  const t = ctx.currentTime;
-  tono(t, grave, grave * 0.32, cola, 0.53, "triangle");
-  banda(t, agudo, 0.092, 0.68);
-  banda(t + 0.006, grave * 3, cola, 0.63);
-  banda(t + 0.091, agudo * 0.38, cola, 0.16);
-  metal(t + retardo, cerrojo, 0.23);
-  metal(t + retardo + 0.067, cerrojo * 0.87, 0.065);
+  const [hz, corte, cola, retardo] = perfiles[tipo],
+    t = ctx.currentTime;
+  const volumen = silenciado ? 0.26 : 1;
+  golpe(t, hz, cola * 0.77, 0.63 * volumen);
+  estallido(t, silenciado ? 650 : corte, cola * 0.63, 1.08 * volumen);
+  estallido(t + 0.008, silenciado ? 330 : 790, cola, 0.76 * volumen);
+  estallido(t + 0.057, 445, cola * 0.84, 0.28 * volumen);
+  metal(t + retardo, 760 + tipo * 62, silenciado ? 0.068 : 0.139);
 }
 export function mecanismo(fase) {
   if (!ctx) return;
   const t = ctx.currentTime;
-  if (fase === "extraer") {
-    metal(t, 2280, 0.23);
-    banda(t + 0.021, 870, 0.14, 0.21);
-  } else if (fase === "insertar") {
-    tono(t, 264, 97, 0.095, 0.21);
-    metal(t + 0.012, 1540, 0.34);
-  } else if (fase === "tirar") {
-    banda(t, 2700, 0.19, 0.23, 2);
-    metal(t + 0.068, 1780, 0.14);
-  } else metal(t, 1150, 0.33);
+  switch (fase) {
+    case "extraer":
+      metal(t, 1090, 0.27);
+      banda(t + 0.033, 640, 0.18, 0.37);
+      break;
+    case "insertar":
+      golpe(t, 175, 0.122, 0.22);
+      metal(t + 0.009, 839, 0.38);
+      break;
+    case "tirar":
+      banda(t, 1340, 0.18, 0.29, 1.8);
+      metal(t + 0.087, 975, 0.24);
+      break;
+    case "soltar":
+      metal(t, 728, 0.42);
+      banda(t + 0.021, 430, 0.09, 0.31);
+      break;
+  }
 }
 export function paso(asfalto, nivel) {
   if (!ctx) return;
